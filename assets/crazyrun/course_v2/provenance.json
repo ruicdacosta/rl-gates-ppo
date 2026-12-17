@@ -1,0 +1,111 @@
+{
+  "repository": "https://github.com/laser-robotics-research/laser_crazyflie",
+  "commit": "0944388bd22c32618f12130811fe55f32c90a2c0",
+  "lus_commit": "07ea9d73c6c6a30462ca311e71caccaca22529b6",
+  "component_definitions_commit": "d9f1be869a32104d0cfd855b468d2c10c0116771",
+  "motor_source_audit_commit": "dc0d250317d9b69bf25eab40b1f74656b2615579",
+  "correction": "Original STL omits Cube.006 (new G7, formerly G6). Add its 216 OBJ triangles for local collision validation.",
+  "course_version": 2,
+  "old_to_new_gate_ids": {
+    "7": 1,
+    "1": 2,
+    "2": 3,
+    "3": 4,
+    "4": 5,
+    "5": 6,
+    "6": 7
+  },
+  "gate_order_source": "User correction: start at former G7, then former G1 through G6",
+  "original_collision_triangles": 1452,
+  "corrected_collision_triangles": 1668,
+  "boxes": 44,
+  "all_obstacle_triangles_enclosed_by_boxes": true,
+  "coordinates": "Gazebo world, Z up; identity model poses and mesh scales",
+  "source_files": [
+    {
+      "path": "assets/crazyrun/source/reference_files/README.md",
+      "upstream_path": "README.md",
+      "sha256": "a664343bdac74d2d3b0a946d45b1e396aeb0031afb78661d8560857f23c7c9e7"
+    },
+    {
+      "path": "assets/crazyrun/source/reference_files/laser_gazebo_resources/worlds/crazyflie_map.world",
+      "upstream_path": "laser_gazebo_resources/worlds/crazyflie_map.world",
+      "sha256": "5341e24ef412c95e3a79b81b6a6a2e33de38b4405bd4687e2388b14d84f6d747"
+    },
+    {
+      "path": "assets/crazyrun/source/reference_files/laser_uav_simulation/models/laser_uavs_description/sdf/crazyflie.sdf.jinja",
+      "upstream_path": "laser_uav_simulation/models/laser_uavs_description/sdf/crazyflie.sdf.jinja",
+      "sha256": "63f1cb8a972ad0fa88bf6d62873b77fa0d15112d37ebb10f0927c98896c13ed9"
+    },
+    {
+      "path": "assets/crazyrun/source/reference_files/laser_uav_simulation/ROMFS/etc/init.d-posix/airframes/22002_crazyflie",
+      "upstream_path": "laser_uav_simulation/ROMFS/etc/init.d-posix/airframes/22002_crazyflie",
+      "sha256": "12a0ddc995be5cd879aea96ae337e454e6866995d73fee520470d554df4cab62"
+    },
+    {
+      "path": "assets/crazyrun/source/reference_files/laser_uav_simulation/tmux/one_drone_px4/configs/spawn.yaml",
+      "upstream_path": "laser_uav_simulation/tmux/one_drone_px4/configs/spawn.yaml",
+      "sha256": "1008bffa5d1c59c4b918beeda5cfbe1e9cc476855a9d798926faef86334fb9e7"
+    },
+    {
+      "path": "assets/crazyrun/source/reference_files/laser_uav_simulation/scripts/jinja_gen.py",
+      "upstream_path": "laser_uav_simulation/scripts/jinja_gen.py",
+      "sha256": "31e3a0bda952d39e46e7c0a7a135487280dcf224feb4a4a632f97b95eff39618"
+    },
+    {
+      "path": "assets/crazyrun/source/reference_files/laser_uav_managers/params/laser_uavs/crazyflie.yaml",
+      "upstream_path": "laser_uav_managers/params/laser_uavs/crazyflie.yaml",
+      "sha256": "2c7234dcd881a24d6636e5b19ce0a5ff7ea70df964fd392ccfee2fb99f6f1015"
+    },
+    {
+      "path": "assets/crazyrun/source/reference_files/laser_uav_controllers/params/nmpc_controller/crazyflie.yaml",
+      "upstream_path": "laser_uav_controllers/params/nmpc_controller/crazyflie.yaml",
+      "sha256": "82a1fb38d342b1178e06efeda8a400445d0991a5400a91a1a1c8dc4594e70785"
+    },
+    {
+      "path": "assets/crazyrun/source/reference_files/laser_uav_planners/ros_packages/pmm_planner/params/crazyflie.yaml",
+      "upstream_path": "laser_uav_planners/ros_packages/pmm_planner/params/crazyflie.yaml",
+      "sha256": "42e0ae20c86424defed4c0757d24d9f97b52cdc347d5a656c8da469970f98fb1"
+    },
+    {
+      "path": "assets/crazyrun/source/obstacles_crazyrun/model.config",
+      "upstream_path": "laser_gazebo_resources/models/obstacles_crazyrun/model.config",
+      "sha256": "eb37ff3f7e12288cbbe46b19dc8b00a190546599c393cc20024298be52a521a1"
+    },
+    {
+      "path": "assets/crazyrun/source/obstacles_crazyrun/model.sdf",
+      "upstream_path": "laser_gazebo_resources/models/obstacles_crazyrun/model.sdf",
+      "sha256": "f8733135b30b8653ca04c498c138063d7e061201f80f85164a85f1e9d7cbf406"
+    },
+    {
+      "path": "assets/crazyrun/source/obstacles_crazyrun/meshes/obstacles_crazyrun.obj",
+      "upstream_path": "laser_gazebo_resources/models/obstacles_crazyrun/meshes/obstacles_crazyrun.obj",
+      "sha256": "df36e617f07e31771dcea633bd760c198c47d93c68f85a71ddbefa8cc0420d6a"
+    },
+    {
+      "path": "assets/crazyrun/source/obstacles_crazyrun/meshes/obstacles_crazyrun.stl",
+      "upstream_path": "laser_gazebo_resources/models/obstacles_crazyrun/meshes/obstacles_crazyrun.stl",
+      "sha256": "b056647170a90a9669c33f05a23328f04fa4401bd6cf452060e0901f35a67685"
+    },
+    {
+      "path": "assets/crazyrun/source/base_crazyrun/model.config",
+      "upstream_path": "laser_gazebo_resources/models/base_crazyrun/model.config",
+      "sha256": "cb331bdd6e8695fb209713b62a577f7b6ab177dda8d0b01f5775c0c81db3d73c"
+    },
+    {
+      "path": "assets/crazyrun/source/base_crazyrun/model.sdf",
+      "upstream_path": "laser_gazebo_resources/models/base_crazyrun/model.sdf",
+      "sha256": "3a5a8c1f58a2bedcd406c5d2f6e7ea211264f119bee28a9c1ac877a1b50a7ddf"
+    },
+    {
+      "path": "assets/crazyrun/source/base_crazyrun/meshes/base_crazyrun.obj",
+      "upstream_path": "laser_gazebo_resources/models/base_crazyrun/meshes/base_crazyrun.obj",
+      "sha256": "075c2032e9648e5b3c19af93d48bedc083640b3e3d64dc36bebfa8e834b78c81"
+    },
+    {
+      "path": "assets/crazyrun/source/base_crazyrun/meshes/base_crazyrun.stl",
+      "upstream_path": "laser_gazebo_resources/models/base_crazyrun/meshes/base_crazyrun.stl",
+      "sha256": "8a08bd2522586d89e550c0932d154c966846ad2e36176377d54abf9daec1e776"
+    }
+  ]
+}

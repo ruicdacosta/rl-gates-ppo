@@ -1,0 +1,30 @@
+# CPU development defaults. Increase num_envs only after measuring throughput.
+task: hover  # hover or race; --task overrides this.
+num_envs: 32
+seed: 7
+updates: 300
+rollout_steps: 128
+epochs: 4
+num_minibatches: 4
+learning_rate: 0.0003
+gamma: 0.995
+gae_lambda: 0.95
+clip_epsilon: 0.2
+value_coefficient: 0.5
+entropy_coefficient: 0.001
+max_grad_norm: 0.5
+initial_log_std: -2.0
+policy_dt: 0.01
+physics_dt: 0.001
+hover_seconds: 3.0
+race_seconds: 12.0
+hover_target: [0.0, 0.0, 1.0]
+reset_position_std: 0.08
+reset_velocity_std: 0.08
+reset_attitude_std_rad: 0.08
+evaluation_interval: 20
+evaluation_episodes: 16
+evaluation_seed: 2026
+animation_interval: 100
+output: outputs/ppo_nominal
+

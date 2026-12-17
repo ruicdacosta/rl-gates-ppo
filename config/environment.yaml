@@ -1,0 +1,102 @@
+course_version: 2
+ground_plane_z: 0.0
+initial_position:
+- 0.0
+- 0.0
+- 0.2
+initial_velocity:
+- 0.0
+- 0.0
+- 0.0
+initial_acceleration:
+- 0.0
+- 0.0
+- 0.0
+initial_yaw: 0.0
+gate_order:
+- 1
+- 2
+- 3
+- 4
+- 5
+- 6
+- 7
+geometry_file: assets/crazyrun/course_v2/geometry.npz
+gates:
+- id: 1
+  legacy_id: 7
+  mesh_object: Cube
+  centre:
+  - -0.11703700000000002
+  - -0.9778830000000003
+  - 1.0744059999999998
+  normal_yaw_rad: -1.5707963267948966
+  width: 0.5
+  height: 0.5
+  thickness: 0.05
+- id: 2
+  legacy_id: 1
+  mesh_object: Cube.001
+  centre:
+  - -0.3338205
+  - -2.773833125000001
+  - 0.574406
+  normal_yaw_rad: -2.1869977621671497
+  width: 0.5
+  height: 0.5
+  thickness: 0.05
+- id: 3
+  legacy_id: 2
+  mesh_object: Cube.002
+  centre:
+  - -1.5548830000000013
+  - -3.6973270000000005
+  - 1.0744059999999998
+  normal_yaw_rad: -3.141592653589793
+  width: 0.5
+  height: 0.5
+  thickness: 0.05
+- id: 4
+  legacy_id: 3
+  mesh_object: Cube.003
+  centre:
+  - -3.280694437499999
+  - -3.5506826874999984
+  - 0.574406
+  normal_yaw_rad: 2.2672849961013846
+  width: 0.5
+  height: 0.5
+  thickness: 0.05
+- id: 5
+  legacy_id: 4
+  mesh_object: Cube.004
+  centre:
+  - -3.883240999999999
+  - -2.1468637499999996
+  - 1.0744059999999998
+  normal_yaw_rad: 1.570797252533224
+  width: 0.5
+  height: 0.5
+  thickness: 0.05
+- id: 6
+  legacy_id: 5
+  mesh_object: Cube.005
+  centre:
+  - -3.1521063750000002
+  - -0.4795006874999999
+  - 1.0744059999999998
+  normal_yaw_rad: 0.22698900902678992
+  width: 0.5
+  height: 0.5
+  thickness: 0.05
+- id: 7
+  legacy_id: 6
+  mesh_object: Cube.006
+  centre:
+  - -1.7419200000000001
+  - -0.218505
+  - 0.574406
+  normal_yaw_rad: 0.0
+  width: 0.5
+  height: 0.5
+  thickness: 0.05

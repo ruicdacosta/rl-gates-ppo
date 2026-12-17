@@ -1,0 +1,9 @@
+{
+  "checkpoint_sha256": "9fd34fdc57a7819618417e6109c2ff85326e57c73380611a18faa426dbec1bb3",
+  "weights": {
+    "imitation.msgpack": "4eb322b0c6d312d05c60356389347e2541f68dd6a45b484da144d20198aea192",
+    "initial.msgpack": "9fd34fdc57a7819618417e6109c2ff85326e57c73380611a18faa426dbec1bb3",
+    "performance.msgpack": "253d289688554b55cba31202dbdf287a3b5438e1358a0366821e0ffb658607a1",
+    "robust.msgpack": "8a0b1edbe68b3cd8f9d94390ca93ba91bc4bf0c7737b74281c14a5839c024a6c"
+  }
+}

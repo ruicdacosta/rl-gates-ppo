@@ -1,0 +1,24 @@
+# SI units. Provenance and distinctions are explained in README.md.
+mass: 0.02803
+gravity: 9.8  # Approved: SDF 1.6 world default, world has no explicit gravity tag.
+inertia_diagonal: [2.0474e-5, 2.1055e-5, 3.6425e-5]
+collision_radius: 0.075
+body_radius: 0.035
+body_height: 0.015
+propeller_radius: 0.0225
+rotor_xy_offset: 0.03252691193
+rotor_z_offset: 0.0125
+thrust_coefficient: 1.2819184e-8
+moment_coefficient: 0.005964552
+maximum_rotor_speed: 3052
+motor_time_constant_up: 0.0125
+motor_time_constant_down: 0.025
+individual_thrust_min: 0.0
+individual_thrust_max: 0.1194
+collective_thrust_max: 0.40
+body_rate_max: [10.0, 10.0, 4.0]
+# Planner settings recorded for provenance, not independent physical limits.
+pmm_max_acceleration_parameter: 14.0
+pmm_max_velocity: 3.0
+pmm_default_velocity: 1.0
+pmm_sampling_step: 0.01

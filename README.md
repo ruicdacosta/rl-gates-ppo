@@ -1,0 +1,72 @@
+# Racing through seven gates with four independent motor commands
+
+How much lap speed does a neural controller give up to finish more races when the drone model is slightly wrong? This repository compares three controllers on the corrected CrazyRun course. It also includes the offline trajectory planner and the feedback controller that generated the demonstrations.
+
+## Reproduced results
+
+The table uses **100 matched simulation cases per condition** at validation seed 3026. All three policies see the same starts within each condition. The randomized cases also share parameter draws and measurement noise. Each network uses its mean action without PPO exploration noise.
+
+| Controller | Checkpoint | Nominal laps | Mean time | Randomized laps | Mean time |
+|---|---:|---:|---:|---:|---:|
+| Imitation | 4,000 | 100/100 | 5.195 s | 88/100 | 5.188 s |
+| Performance PPO | 4,860 | 100/100 | 5.091 s | 74/100 | 5.084 s |
+| Robustness PPO | 5,059 | 100/100 | 5.112 s | 98/100 | 5.105 s |
+
+At **1.25?** the reduced randomization ranges, robustness PPO finished 24 more laps than performance PPO. The nominal speed cost was about 22 ms per lap. Times average successful laps only. The randomized means therefore cover different subsets of cases. The replay compares each leg on the cases where all three reached its endpoint.
+
+These are validation results for one training history. The robustness snapshot also completed 99/100 on a fresh promotion batch at seed 18085. That batch helped decide when to raise noise. The separate final 500-case test per condition is reserved for the end of training. No real-flight transfer claim follows from these runs.
+
+[Machine-readable results](artifacts/summary.json) ? [Checkpoint hashes](artifacts/manifest.json) ? [Four-motor demonstration CSV](artifacts/quintic_motor_controls.csv)
+
+## Run the comparison without retraining
+
+Use Python 3.12 for the simulator. Run the following in PowerShell from the repository root. On Linux or macOS use the matching Python interpreter under `.venv-rl/bin/`.
+
+```powershell
+py -3.12 -m venv .venv-rl
+.\.venv-rl\Scripts\python.exe -m pip install -r requirements-rl.txt
+.\.venv-rl\Scripts\python.exe -m motor_ppo.benchmark
+.\.venv-rl\Scripts\python.exe -m motor_ppo.dashboard --run outputs/benchmark --port 8770
+```
+
+Open [the local three-policy replay](http://127.0.0.1:8770/three_policy.html). JAX compiles the simulator before the first replay. The benchmark writes its results under `outputs/benchmark/`. The two checkpoint menu choices coincide in this static snapshot. Live training produces separate candidates.
+
+The three columns share one clock. Switch conditions, scrub time, or inspect the same numbered case across the three policies. Green marks a completed flight and red a failed one. The gate table uses interpolated crossing times from 1 ms physics checks. Its signed difference is robustness time minus performance time. A negative value means the robust policy was faster on that leg.
+
+## How the experiment fits together
+
+1. **[Minimum-time planning](PLANNING.md).** CasADi and IPOPT optimize physical segment durations, gate crossing points and polynomial control points. The accepted seven-span quintic B?zier solution takes 3.982 s under the flatness-based planning model. Its C2 joins keep position, velocity and acceleration continuous. Jerk can jump. The solver found a feasible local solution with sampled validation. Global optimality and feasibility under individual motor dynamics remain unproven.
+2. **[Expert and imitation learning](motor_il/README.md).** A constrained C4 fit and retiming turn that route into a trackable reference. A geometric controller supplies four thrust commands and achieves a 5.168 s nominal demonstration. Behavior cloning and DAgger turn demonstrations into a neural controller. The starting network comes from an earlier PPO policy, included as an initialization artifact.
+3. **[Performance PPO](motor_ppo/README.md#performance-ppo).** PPO fine-tunes the imitation actor on the nominal model to reduce lap time. This stage uses 128 parallel environments. The frozen imitation policy remains available for matched evaluation.
+4. **[Robustness PPO](motor_ppo/README.md#robustness-ppo).** Training continues from the selected performance network under varying physics, initial conditions and measurements. The current recipe uses 256 parallel environments. The 100-case evaluation batches remain fixed in size.
+
+The key comparison is between closed-loop policies under identical dynamics. The 3.982 s plan uses a different control model, so the gap to a learned lap cannot be interpreted as a measured optimality gap.
+
+## Course and controls
+
+The vehicle starts at (0, 0, 0.2) m in a Z-up world. Former gate 7 is now G1. The other six follow in their original order. Each 0.50 m square opening is traversed in the forward direction. A 75 mm vehicle radius plus 20 mm safety margin leaves 155 mm either side of the opening centre for the vehicle centre. A centred crossing is optional. The lap clock ends at the G7 plane, and success requires continuing forward until the vehicle clears the frame.
+
+The state contains position, velocity, quaternion, body rates and four rotor speeds. The network commands front-right, back-left, front-left and back-right thrusts in newtons at 100 Hz. The simulator integrates the motor response and rigid body at 1 kHz. See [vehicle parameters](config/quadrotor.yaml), [course](config/environment.yaml) and [geometry provenance](assets/crazyrun/course_v2/provenance.json). The offline geometry derives from [LASER Crazyflie](https://github.com/laser-robotics-research/laser_crazyflie). The original collision STL omitted the final gate. The corrected geometry includes its 216 OBJ triangles. The local raw source cache is excluded.
+
+## Reproduce the workflow
+
+Use separate environments because the planner and learning stacks pin different numerical packages. The planner is optional for the bundled benchmark. See the [planning guide](PLANNING.md) to create the planner environment and run multistart. To regenerate the source path, use a fresh output directory with the expected name.
+
+```powershell
+.\.venv\Scripts\python.exe icuas_rui_amit.py --multistart --methods bezier5 --output outputs/corrected_course_multistart
+.\.venv-rl\Scripts\python.exe -m motor_il.build_expert
+.\.venv-rl\Scripts\python.exe -m motor_il.train --updates 8000
+.\.venv-rl\Scripts\python.exe -m motor_ppo.train --config config/ppo_after_imitation.yaml --no-animation
+.\.venv-rl\Scripts\python.exe -m motor_ppo.robust_train --config config/ppo_robustness.yaml
+```
+
+Run the stages in order. The expert reads a regenerated quintic solution when present and otherwise uses [the bundled solution](artifacts/bezier5_solution.json). A new training run may yield different checkpoints. The current recipe incorporates changes made during the original research. The frozen snapshots provide the direct route to the published comparison. Generated outputs, local environments, credentials and retired experiments stay outside version control.
+
+## Verification
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q tests/test_framework.py tests/test_multistart.py tests/test_splines.py
+.\.venv-rl\Scripts\python.exe -m pytest -q tests/test_motor_il.py tests/test_motor_ppo.py tests/test_robustness.py tests/test_curriculum.py
+```
+
+The suites exercise trajectory continuity, numerical validation, worker failures, motor dynamics, gate direction, finish clearance, imitation replay, PPO updates and randomization. The simulation omits drag and rotor gyroscopic inertia. No added latency is active. The randomization ranges are experimental and have not been identified from hardware.

@@ -1,0 +1,7 @@
+casadi==3.7.2
+numpy==1.26.4
+matplotlib==3.9.4
+PyYAML==6.0.2
+Pillow==11.3.0
+trimesh==4.12.2
+pytest==8.4.2
