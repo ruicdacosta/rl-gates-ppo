@@ -1,5 +1,32 @@
 # Direct motor control and PPO
 
+## Fixed-start motor optimization
+
+Run these commands from the repository root in the RL environment. The first checks the saved commands against the simulator. The second runs a fresh search in `outputs/ocp`.
+
+```sh
+python -m pytest tests/test_motor_ocp.py -q
+python -m motor_ppo.optimal_control --iterations 40
+```
+
+The [solver](optimal_control.py) starts from the mean actions of the frozen performance policy at the official hover start, with no reset perturbations. It optimizes all 515 command intervals using CasADi and IPOPT multiple shooting. Each independent demand is the square root of the thrust fraction. The 17-state model uses the same fixed RK4 grid, asymmetric motor lag and quaternion normalization as the simulator. A one-hold check starts each interval from the PPO state and compares all 17 outputs against the simulator. Rotor speeds are scaled by 20,000 RPM.
+
+The objective sums 1 ms intervals before the last plane crossing, including the fractional crossing interval. It adds 0.006 seconds per unit of summed squared deviation from the seed demands. Gate timing windows and separating planes around nearby obstacles restrict the search to a neighborhood of the PPO route. The solver enforces tightened limits at 10 ms nodes. The simulator makes the final decision at 1 ms resolution, including aperture, gate order and post-finish motion. Use `--tail 60` to vary only the last 0.6 seconds.
+
+IPOPT reached its 40-iteration budget. Direct playback of the raw iterate collided near G2. An offline linear quadratic regulator corrected shooting errors while generating a fixed command sequence. The saved replay uses those commands from the initial state, without feedback or state resets. The search can retry with the solution blended toward the PPO seed. This run used the full corrected solution.
+
+| Crossing | PPO (s) | Offline replay (s) | Cumulative saving (ms) |
+|---|---:|---:|---:|
+| G1 | 1.057898 | 1.053221 | 4.7 |
+| G2 | 1.800175 | 1.805569 | -5.4 |
+| G3 | 2.441907 | 2.446661 | -4.8 |
+| G4 | 3.141025 | 3.149960 | -8.9 |
+| G5 | 3.773000 | 3.755134 | 17.9 |
+| G6 | 4.495227 | 4.435049 | 60.2 |
+| G7 | 5.094193 | 4.985884 | 108.3 |
+
+PPO took 100 × (5.094193 / 4.985884 − 1) = **2.17%** longer. This gives a lower bound on the possible relative improvement measured against the true minimum time. The replay has 4.77 mm of remaining clearance beyond the inflated geometry versus 11.41 mm for PPO. This single fixed-start result gives no robustness estimate. The [archive](../artifacts/nominal.npz) holds commands in newtons and states in simulator units for both laps, with the PPO arrays prefixed by `ppo_`. Times and solver status are in [nominal.json](../artifacts/nominal.json).
+
 ## Shared simulator
 
 The [environment](environment.py) integrates position, velocity, an xyzw unit quaternion, body angular rates and four motor speeds. World Z points up. Body axes point forward, left and up. Crazyflow evaluates rigid body dynamics. RK4 takes ten 1 ms substeps for each 10 ms control interval and normalizes the quaternion after every substep. The 28.03 g model uses a 12.5 ms spin-up and 25 ms spin-down time constant. Drag and propeller gyroscopic effects are omitted.

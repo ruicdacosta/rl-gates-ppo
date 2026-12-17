@@ -2,6 +2,10 @@
 
 How much lap speed does a neural controller give up to finish more races when the drone model is slightly wrong? This repository compares three controllers on the corrected CrazyRun course. It also includes the offline trajectory planner and the feedback controller that generated the demonstrations.
 
+## Fixed-start motor-level time comparison
+
+From hover at the official start, performance PPO took **5.094193 s**. An offline search over four motor commands per control interval produced a **4.985884 s** lap in the same simulator. Both cleared the finish frame. PPO took 2.17% longer than this feasible reference. The global optimum is unknown. See the [method and replay instructions](motor_ppo/README.md#fixed-start-motor-optimization) and [crossing times](artifacts/nominal.json).
+
 ## Reproduced results
 
 The table uses **100 matched simulation cases per condition** at validation seed 3026. All three policies see the same starts within each condition. The randomized cases also share parameter draws and measurement noise. Each network uses its mean action without PPO exploration noise.

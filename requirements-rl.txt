@@ -1,5 +1,6 @@
 # Install into a separate Python 3.12 environment, not the OC .venv.
 crazyflow==0.4.0
+casadi==3.8.2
 jax==0.12.1
 jaxlib==0.12.1
 flax==0.12.12
