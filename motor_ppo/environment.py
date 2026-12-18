@@ -206,6 +206,9 @@ class MotorEnvironment:
         gn = jnp.einsum('nji,nkj->nki', R, normals)
         obs = jnp.concatenate((vb, x[:, 10:13]/jnp.array(self.q["body_rate_max"]), R[:, :, :2].reshape(-1, 6),
                                gp.reshape(-1, 6), gn.reshape(-1, 6), 2*state.previous-1), axis=-1)
+        if self.settings.get("observe_rpm", False):
+            rpm_max = self.q["maximum_rotor_speed"]*60/(2*jnp.pi)
+            obs = jnp.concatenate((obs, 2*x[:, 13:17]/rpm_max-1), axis=-1)
         return jnp.clip(jnp.nan_to_num(obs), -5., 5.)
 
     def course_potential(self, state):
@@ -263,8 +266,18 @@ class MotorEnvironment:
             return jnp.minimum(jnp.minimum(ground,jnp.min(signed,axis=-1)-self.radius),omitted_lower_bound)
         return jax.lax.cond(jnp.any(omitted_lower_bound <= 0),self.clearance,subset,p)
 
-    def _advance(self, state, latent):
+    def policy_command(self, state, latent):
         command = self.command(latent)
+        if self.settings.get("protect_motor_transient", False):
+            from motor_il.tvlqr import limit_delivered
+            if not self.settings.get("observe_rpm"):
+                raise ValueError("Motor transient protection requires RPM observations")
+            rpm = (self._observe(state)[:, -4:]+1)*self.q["maximum_rotor_speed"]*30/(2*jnp.pi)
+            command, _ = limit_delivered(self, state.physical.at[:, 13:].set(rpm), command)
+        return command
+
+    def _advance(self, state, latent):
+        command = self.policy_command(state, latent)
         old_goal = self.goals(state)[0][:, 0]
         before_distance = jnp.linalg.norm(state.physical[:, :3]-old_goal, axis=-1)
         if self.task == "race":

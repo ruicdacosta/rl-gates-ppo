@@ -35,6 +35,21 @@ def lqr_flight():
                 samples=samples.astype(float).round(6).tolist())
 
 
+def rpm_flight(path=Path("artifacts/rpm_imitation.msgpack")):
+    from motor_ppo.environment import MotorEnvironment
+    _, replay = nominal()
+    settings = dict(replay.settings, observe_rpm=True, actor_width=128, protect_motor_transient=True)
+    closed, _, tape = rollout(MotorEnvironment(settings, replay.config), checkpoint=path)
+    report, states, _ = rollout(replay, tape)
+    if not closed["success"] or not report["success"]:
+        raise RuntimeError("RPM network failed nominal flight")
+    np.testing.assert_allclose(closed["gate_s"], report["gate_s"], atol=1e-5)
+    samples = np.column_stack((states[:, :3], np.linalg.norm(states[:, 3:6], axis=1),
+                               states[:, 6:10], np.vstack((tape, tape[-1])), states[:, 3:6]))
+    return dict(**report, update=int(serialization.msgpack_restore(path.read_bytes())["update"]),
+                rpm=True, samples=samples.astype(float).round(6).tolist())
+
+
 def export(run):
     env, replay = nominal()
     flights = []
@@ -64,6 +79,7 @@ def export(run):
         flights.append(dict(**report, update=update, samples=samples.astype(float).round(6).tolist()))
         print(path, update, report["gate_s"][-1], flush=True)
     flights.append(lqr_flight())
+    flights.append(rpm_flight())
     gates = [dict(p=g.c.tolist(), r=g.R.tolist(), w=g.w, h=g.h) for g in env.environment.gates]
     write_json(run/"four.json", dict(dt=env.dt, physics=env.h, gates=gates, flights=flights))
     render(run)

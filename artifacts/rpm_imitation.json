@@ -1,0 +1,1033 @@
+{
+  "dataset": {
+    "nominal": {
+      "samples": 123900,
+      "successful_laps": 300,
+      "seeds": [
+        8201,
+        8202,
+        8203
+      ]
+    },
+    "small": {
+      "samples": 316128,
+      "accepted": 6586,
+      "attempted": 7168,
+      "gates": [
+        49868,
+        54453,
+        39744,
+        51345,
+        44791,
+        51874,
+        23926,
+        127
+      ],
+      "std": [
+        0.01,
+        0.05,
+        1.0,
+        0.1,
+        0.01
+      ]
+    },
+    "medium": {
+      "samples": 309408,
+      "accepted": 6446,
+      "attempted": 16384,
+      "gates": [
+        69209,
+        53092,
+        38670,
+        49436,
+        37412,
+        45721,
+        15741,
+        127
+      ],
+      "std": [
+        0.03,
+        0.15,
+        3.0,
+        0.3,
+        0.03
+      ]
+    },
+    "large": {
+      "samples": 102720,
+      "accepted": 2140,
+      "attempted": 15872,
+      "gates": [
+        24378,
+        20144,
+        12343,
+        16444,
+        10804,
+        13951,
+        4603,
+        53
+      ],
+      "std": [
+        0.05,
+        0.3,
+        6.0,
+        0.6,
+        0.05
+      ]
+    }
+  },
+  "architecture": [
+    32,
+    128,
+    128,
+    128,
+    4
+  ],
+  "selection_seed": 9103,
+  "test_seed": 9104,
+  "best": {
+    "completed": 100,
+    "episodes": 100,
+    "gates": 7.0,
+    "mean_s": 4.082846641540527,
+    "duration": 4.1314,
+    "reached": [
+      100,
+      100,
+      100,
+      100,
+      100,
+      100,
+      100
+    ],
+    "failures": {
+      "collision": 0,
+      "tilt": 0,
+      "rates": 0,
+      "thrust": 0,
+      "speed": 0
+    },
+    "cutoff": 0,
+    "update": 8000,
+    "loss": 0.014657056890428066,
+    "dagger": 114206
+  },
+  "test": {
+    "completed": 100,
+    "episodes": 100,
+    "gates": 7.0,
+    "mean_s": 4.082736968994141,
+    "duration": 4.1311,
+    "reached": [
+      100,
+      100,
+      100,
+      100,
+      100,
+      100,
+      100
+    ],
+    "failures": {
+      "collision": 0,
+      "tilt": 0,
+      "rates": 0,
+      "thrust": 0,
+      "speed": 0
+    },
+    "cutoff": 0
+  },
+  "history": [
+    {
+      "completed": 0,
+      "episodes": 100,
+      "gates": 0.0,
+      "mean_s": null,
+      "duration": 0.5868,
+      "reached": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "failures": {
+        "collision": 0,
+        "tilt": 0,
+        "rates": 0,
+        "thrust": 0,
+        "speed": 100
+      },
+      "cutoff": 0,
+      "update": 100,
+      "loss": 0.05416199192404747,
+      "dagger": 0
+    },
+    {
+      "completed": 0,
+      "episodes": 100,
+      "gates": 0.0,
+      "mean_s": null,
+      "duration": 0.701,
+      "reached": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "failures": {
+        "collision": 96,
+        "tilt": 0,
+        "rates": 0,
+        "thrust": 0,
+        "speed": 4
+      },
+      "cutoff": 0,
+      "update": 500,
+      "loss": 0.035728104412555695,
+      "dagger": 0
+    },
+    {
+      "completed": 0,
+      "episodes": 100,
+      "gates": 0.03,
+      "mean_s": null,
+      "duration": 0.7902,
+      "reached": [
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "failures": {
+        "collision": 100,
+        "tilt": 0,
+        "rates": 0,
+        "thrust": 0,
+        "speed": 0
+      },
+      "cutoff": 0,
+      "update": 1000,
+      "loss": 0.03003370203077793,
+      "dagger": 0
+    },
+    {
+      "completed": 0,
+      "episodes": 100,
+      "gates": 1.0,
+      "mean_s": null,
+      "duration": 1.4193,
+      "reached": [
+        100,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "failures": {
+        "collision": 100,
+        "tilt": 0,
+        "rates": 0,
+        "thrust": 0,
+        "speed": 0
+      },
+      "cutoff": 0,
+      "update": 1500,
+      "loss": 0.025888998061418533,
+      "dagger": 0
+    },
+    {
+      "completed": 0,
+      "episodes": 100,
+      "gates": 1.0,
+      "mean_s": null,
+      "duration": 1.1517,
+      "reached": [
+        100,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "failures": {
+        "collision": 0,
+        "tilt": 0,
+        "rates": 0,
+        "thrust": 0,
+        "speed": 100
+      },
+      "cutoff": 0,
+      "update": 2000,
+      "loss": 0.02352260798215866,
+      "dagger": 0
+    },
+    {
+      "completed": 0,
+      "episodes": 100,
+      "gates": 0.05,
+      "mean_s": null,
+      "duration": 0.7807,
+      "reached": [
+        5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "failures": {
+        "collision": 100,
+        "tilt": 0,
+        "rates": 0,
+        "thrust": 0,
+        "speed": 0
+      },
+      "cutoff": 0,
+      "update": 2500,
+      "loss": 0.021493680775165558,
+      "dagger": 0
+    },
+    {
+      "completed": 0,
+      "episodes": 100,
+      "gates": 0.0,
+      "mean_s": null,
+      "duration": 0.7237,
+      "reached": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "failures": {
+        "collision": 87,
+        "tilt": 0,
+        "rates": 0,
+        "thrust": 0,
+        "speed": 13
+      },
+      "cutoff": 0,
+      "update": 3000,
+      "loss": 0.02072700671851635,
+      "dagger": 0
+    },
+    {
+      "completed": 0,
+      "episodes": 100,
+      "gates": 0.66,
+      "mean_s": null,
+      "duration": 1.1882,
+      "reached": [
+        64,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "failures": {
+        "collision": 100,
+        "tilt": 0,
+        "rates": 0,
+        "thrust": 0,
+        "speed": 0
+      },
+      "cutoff": 0,
+      "update": 3500,
+      "loss": 0.01909230463206768,
+      "dagger": 0
+    },
+    {
+      "completed": 0,
+      "episodes": 100,
+      "gates": 1.51,
+      "mean_s": null,
+      "duration": 1.4151,
+      "reached": [
+        97,
+        21,
+        11,
+        11,
+        11,
+        0,
+        0
+      ],
+      "failures": {
+        "collision": 21,
+        "tilt": 0,
+        "rates": 0,
+        "thrust": 0,
+        "speed": 79
+      },
+      "cutoff": 0,
+      "update": 4000,
+      "loss": 0.017727654427289963,
+      "dagger": 0
+    },
+    {
+      "completed": 0,
+      "episodes": 100,
+      "gates": 1.3,
+      "mean_s": null,
+      "duration": 1.2395,
+      "reached": [
+        69,
+        57,
+        4,
+        0,
+        0,
+        0,
+        0
+      ],
+      "failures": {
+        "collision": 17,
+        "tilt": 0,
+        "rates": 0,
+        "thrust": 0,
+        "speed": 83
+      },
+      "cutoff": 0,
+      "update": 4500,
+      "loss": 0.016119442880153656,
+      "dagger": 14280
+    },
+    {
+      "completed": 0,
+      "episodes": 100,
+      "gates": 0.57,
+      "mean_s": null,
+      "duration": 1.0538,
+      "reached": [
+        57,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "failures": {
+        "collision": 57,
+        "tilt": 0,
+        "rates": 0,
+        "thrust": 0,
+        "speed": 43
+      },
+      "cutoff": 0,
+      "update": 5000,
+      "loss": 0.015594398602843285,
+      "dagger": 28616
+    },
+    {
+      "completed": 0,
+      "episodes": 100,
+      "gates": 1.8,
+      "mean_s": null,
+      "duration": 1.7312,
+      "reached": [
+        100,
+        80,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "failures": {
+        "collision": 87,
+        "tilt": 0,
+        "rates": 0,
+        "thrust": 0,
+        "speed": 13
+      },
+      "cutoff": 0,
+      "update": 5500,
+      "loss": 0.015763424336910248,
+      "dagger": 42902
+    },
+    {
+      "completed": 0,
+      "episodes": 100,
+      "gates": 2.7,
+      "mean_s": null,
+      "duration": 2.2657,
+      "reached": [
+        100,
+        86,
+        84,
+        0,
+        0,
+        0,
+        0
+      ],
+      "failures": {
+        "collision": 100,
+        "tilt": 0,
+        "rates": 0,
+        "thrust": 0,
+        "speed": 0
+      },
+      "cutoff": 0,
+      "update": 6000,
+      "loss": 0.015054699033498764,
+      "dagger": 57183
+    },
+    {
+      "completed": 0,
+      "episodes": 100,
+      "gates": 0.02,
+      "mean_s": null,
+      "duration": 0.6169,
+      "reached": [
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "failures": {
+        "collision": 2,
+        "tilt": 0,
+        "rates": 0,
+        "thrust": 0,
+        "speed": 98
+      },
+      "cutoff": 0,
+      "update": 6500,
+      "loss": 0.014882008545100689,
+      "dagger": 71361
+    },
+    {
+      "completed": 44,
+      "episodes": 100,
+      "gates": 3.27,
+      "mean_s": 4.063803195953369,
+      "duration": 2.2873,
+      "reached": [
+        53,
+        46,
+        46,
+        46,
+        46,
+        46,
+        44
+      ],
+      "failures": {
+        "collision": 9,
+        "tilt": 0,
+        "rates": 0,
+        "thrust": 0,
+        "speed": 47
+      },
+      "cutoff": 0,
+      "update": 7000,
+      "loss": 0.01440719235688448,
+      "dagger": 85619
+    },
+    {
+      "completed": 0,
+      "episodes": 100,
+      "gates": 0.37,
+      "mean_s": null,
+      "duration": 0.8832,
+      "reached": [
+        34,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0
+      ],
+      "failures": {
+        "collision": 33,
+        "tilt": 0,
+        "rates": 0,
+        "thrust": 0,
+        "speed": 71
+      },
+      "cutoff": 0,
+      "update": 7500,
+      "loss": 0.014635052531957626,
+      "dagger": 99912
+    },
+    {
+      "completed": 100,
+      "episodes": 100,
+      "gates": 7.0,
+      "mean_s": 4.082846641540527,
+      "duration": 4.1314,
+      "reached": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "failures": {
+        "collision": 0,
+        "tilt": 0,
+        "rates": 0,
+        "thrust": 0,
+        "speed": 0
+      },
+      "cutoff": 0,
+      "update": 8000,
+      "loss": 0.014657056890428066,
+      "dagger": 114206
+    },
+    {
+      "completed": 0,
+      "episodes": 100,
+      "gates": 0.0,
+      "mean_s": null,
+      "duration": 0.6113000000000001,
+      "reached": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "failures": {
+        "collision": 0,
+        "tilt": 0,
+        "rates": 0,
+        "thrust": 0,
+        "speed": 100
+      },
+      "cutoff": 0,
+      "update": 8500,
+      "loss": 0.014583098702132702,
+      "dagger": 128486
+    },
+    {
+      "completed": 45,
+      "episodes": 100,
+      "gates": 3.17,
+      "mean_s": 4.070289611816406,
+      "duration": 2.2141,
+      "reached": [
+        46,
+        46,
+        45,
+        45,
+        45,
+        45,
+        45
+      ],
+      "failures": {
+        "collision": 0,
+        "tilt": 0,
+        "rates": 0,
+        "thrust": 0,
+        "speed": 55
+      },
+      "cutoff": 0,
+      "update": 9000,
+      "loss": 0.014168497174978256,
+      "dagger": 142710
+    },
+    {
+      "completed": 97,
+      "episodes": 100,
+      "gates": 6.84,
+      "mean_s": 4.073392391204834,
+      "duration": 4.0407,
+      "reached": [
+        100,
+        99,
+        97,
+        97,
+        97,
+        97,
+        97
+      ],
+      "failures": {
+        "collision": 3,
+        "tilt": 0,
+        "rates": 0,
+        "thrust": 0,
+        "speed": 0
+      },
+      "cutoff": 0,
+      "update": 9500,
+      "loss": 0.014265477657318115,
+      "dagger": 156990
+    },
+    {
+      "completed": 0,
+      "episodes": 100,
+      "gates": 0.42,
+      "mean_s": null,
+      "duration": 0.9390999999999999,
+      "reached": [
+        42,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "failures": {
+        "collision": 42,
+        "tilt": 0,
+        "rates": 0,
+        "thrust": 0,
+        "speed": 58
+      },
+      "cutoff": 0,
+      "update": 10000,
+      "loss": 0.014705187641084194,
+      "dagger": 171179
+    },
+    {
+      "completed": 96,
+      "episodes": 100,
+      "gates": 6.82,
+      "mean_s": 4.062770843505859,
+      "duration": 4.0238,
+      "reached": [
+        100,
+        98,
+        98,
+        98,
+        96,
+        96,
+        96
+      ],
+      "failures": {
+        "collision": 4,
+        "tilt": 0,
+        "rates": 0,
+        "thrust": 0,
+        "speed": 0
+      },
+      "cutoff": 0,
+      "update": 10500,
+      "loss": 0.014656024053692818,
+      "dagger": 185371
+    },
+    {
+      "completed": 69,
+      "episodes": 100,
+      "gates": 4.83,
+      "mean_s": 4.070062637329102,
+      "duration": 3.0656,
+      "reached": [
+        69,
+        69,
+        69,
+        69,
+        69,
+        69,
+        69
+      ],
+      "failures": {
+        "collision": 30,
+        "tilt": 0,
+        "rates": 0,
+        "thrust": 0,
+        "speed": 1
+      },
+      "cutoff": 0,
+      "update": 11000,
+      "loss": 0.014551033265888691,
+      "dagger": 199524
+    },
+    {
+      "completed": 13,
+      "episodes": 100,
+      "gates": 1.65,
+      "mean_s": 4.074177265167236,
+      "duration": 1.597,
+      "reached": [
+        84,
+        16,
+        13,
+        13,
+        13,
+        13,
+        13
+      ],
+      "failures": {
+        "collision": 71,
+        "tilt": 0,
+        "rates": 0,
+        "thrust": 0,
+        "speed": 16
+      },
+      "cutoff": 0,
+      "update": 11500,
+      "loss": 0.01501789316534996,
+      "dagger": 213593
+    },
+    {
+      "completed": 0,
+      "episodes": 100,
+      "gates": 4.59,
+      "mean_s": null,
+      "duration": 3.3136,
+      "reached": [
+        93,
+        93,
+        93,
+        90,
+        90,
+        0,
+        0
+      ],
+      "failures": {
+        "collision": 98,
+        "tilt": 0,
+        "rates": 0,
+        "thrust": 0,
+        "speed": 2
+      },
+      "cutoff": 0,
+      "update": 12000,
+      "loss": 0.015407601371407509,
+      "dagger": 227873
+    },
+    {
+      "completed": 84,
+      "episodes": 100,
+      "gates": 6.06,
+      "mean_s": 4.064850807189941,
+      "duration": 3.674,
+      "reached": [
+        100,
+        86,
+        84,
+        84,
+        84,
+        84,
+        84
+      ],
+      "failures": {
+        "collision": 16,
+        "tilt": 0,
+        "rates": 0,
+        "thrust": 0,
+        "speed": 0
+      },
+      "cutoff": 0,
+      "update": 12500,
+      "loss": 0.015254337340593338,
+      "dagger": 242067
+    },
+    {
+      "completed": 99,
+      "episodes": 100,
+      "gates": 6.93,
+      "mean_s": 4.0883870124816895,
+      "duration": 4.1024,
+      "reached": [
+        99,
+        99,
+        99,
+        99,
+        99,
+        99,
+        99
+      ],
+      "failures": {
+        "collision": 1,
+        "tilt": 0,
+        "rates": 0,
+        "thrust": 0,
+        "speed": 0
+      },
+      "cutoff": 0,
+      "update": 13000,
+      "loss": 0.015623532235622406,
+      "dagger": 256315
+    },
+    {
+      "completed": 98,
+      "episodes": 100,
+      "gates": 6.89,
+      "mean_s": 4.065476894378662,
+      "duration": 4.059200000000001,
+      "reached": [
+        100,
+        99,
+        98,
+        98,
+        98,
+        98,
+        98
+      ],
+      "failures": {
+        "collision": 2,
+        "tilt": 0,
+        "rates": 0,
+        "thrust": 0,
+        "speed": 0
+      },
+      "cutoff": 0,
+      "update": 13500,
+      "loss": 0.016226546838879585,
+      "dagger": 270651
+    },
+    {
+      "completed": 100,
+      "episodes": 100,
+      "gates": 7.0,
+      "mean_s": 4.093775272369385,
+      "duration": 4.143,
+      "reached": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "failures": {
+        "collision": 0,
+        "tilt": 0,
+        "rates": 0,
+        "thrust": 0,
+        "speed": 0
+      },
+      "cutoff": 0,
+      "update": 14000,
+      "loss": 0.016661841422319412,
+      "dagger": 284898
+    },
+    {
+      "completed": 100,
+      "episodes": 100,
+      "gates": 7.0,
+      "mean_s": 4.0842390060424805,
+      "duration": 4.133500000000001,
+      "reached": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "failures": {
+        "collision": 0,
+        "tilt": 0,
+        "rates": 0,
+        "thrust": 0,
+        "speed": 0
+      },
+      "cutoff": 0,
+      "update": 14500,
+      "loss": 0.016529297456145287,
+      "dagger": 299110
+    },
+    {
+      "completed": 68,
+      "episodes": 100,
+      "gates": 4.76,
+      "mean_s": 4.087280750274658,
+      "duration": 3.0467000000000004,
+      "reached": [
+        68,
+        68,
+        68,
+        68,
+        68,
+        68,
+        68
+      ],
+      "failures": {
+        "collision": 32,
+        "tilt": 0,
+        "rates": 0,
+        "thrust": 0,
+        "speed": 0
+      },
+      "cutoff": 0,
+      "update": 15000,
+      "loss": 0.01749655418097973,
+      "dagger": 313326
+    },
+    {
+      "completed": 82,
+      "episodes": 100,
+      "gates": 5.74,
+      "mean_s": 4.092776775360107,
+      "duration": 3.5279000000000003,
+      "reached": [
+        82,
+        82,
+        82,
+        82,
+        82,
+        82,
+        82
+      ],
+      "failures": {
+        "collision": 18,
+        "tilt": 0,
+        "rates": 0,
+        "thrust": 0,
+        "speed": 0
+      },
+      "cutoff": 0,
+      "update": 15500,
+      "loss": 0.018598100170493126,
+      "dagger": 327486
+    },
+    {
+      "completed": 100,
+      "episodes": 100,
+      "gates": 7.0,
+      "mean_s": 4.083444595336914,
+      "duration": 4.1327,
+      "reached": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "failures": {
+        "collision": 0,
+        "tilt": 0,
+        "rates": 0,
+        "thrust": 0,
+        "speed": 0
+      },
+      "cutoff": 0,
+      "update": 16000,
+      "loss": 0.019457589834928513,
+      "dagger": 341569
+    }
+  ],
+  "total_examples": 1193725
+}

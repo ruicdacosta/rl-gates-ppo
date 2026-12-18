@@ -58,7 +58,7 @@ class RobustEnvironment(MotorEnvironment):
                             factors=factors, randomized=active, noise_key=jax.random.split(noise,n),
                             delay=(active & (jax.random.uniform(delay,(n,)) < .5*self.strength)
                                    & (self.ranges.get('observation_delay_ms',[0,10])[-1]>0)).astype(jnp.int32),
-                            history=jnp.zeros((n,2,28)))
+                            history=jnp.zeros((n,2,32 if self.settings.get("observe_rpm") else 28)))
         state = state.replace(physical=physical)
         obs = self._measurement(state)
         return state.replace(history=jnp.repeat(obs[:,None,:],2,axis=1))

@@ -9,12 +9,13 @@ import optax
 
 class ActorCritic(nn.Module):
     initial_log_std: float = -2.
+    actor_width: int = 64
 
     @nn.compact
     def __call__(self, obs):
         actor, critic = obs, obs
         for i in range(3):
-            actor = nn.tanh(nn.Dense(64, kernel_init=nn.initializers.orthogonal(np.sqrt(2)), name=f"actor_{i}")(actor))
+            actor = nn.tanh(nn.Dense(self.actor_width, kernel_init=nn.initializers.orthogonal(np.sqrt(2)), name=f"actor_{i}")(actor))
             critic = nn.tanh(nn.Dense(128, kernel_init=nn.initializers.orthogonal(np.sqrt(2)), name=f"critic_{i}")(critic))
         mean = nn.Dense(4, kernel_init=nn.initializers.orthogonal(.01), name="action_mean")(actor)
         value = nn.Dense(1, kernel_init=nn.initializers.orthogonal(1.), name="value")(critic)[..., 0]
@@ -41,8 +42,8 @@ def gae(reward, value, next_value, terminated, done, gamma, lam):
 
 
 def initialize(settings, key):
-    network = ActorCritic(settings["initial_log_std"])
-    params = network.init(key, jnp.zeros((1, 28)))["params"]
+    network = ActorCritic(settings["initial_log_std"], settings.get("actor_width", 64))
+    params = network.init(key, jnp.zeros((1, 32 if settings.get("observe_rpm") else 28)))["params"]
     optimizer = optax.chain(optax.clip_by_global_norm(settings["max_grad_norm"]), optax.adam(settings["learning_rate"], eps=1e-5))
     return TrainState.create(apply_fn=network.apply, params=params, tx=optimizer)
 

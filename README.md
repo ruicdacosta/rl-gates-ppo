@@ -1,5 +1,9 @@
 # Racing through seven gates with four independent motor commands
 
+## RPM-aware imitation
+
+The [new 32-input policy](motor_il/README.md#rpm-aware-imitation) completed **100/100 held-out launches** in **4.0827 s** on average. Its exact hover-start lap took 4.0705 s. The [four-flight replay](artifacts/four.html) starts with this policy. Switch the second flight to TVLQR to compare directly with its teacher. The two PPO tracks are the earlier frozen controllers. See the [selection and test results](artifacts/rpm_imitation.json).
+
 How much lap speed does a neural controller give up to finish more races when the drone model is slightly wrong? This repository compares three controllers on the corrected CrazyRun course. It also includes the offline trajectory planner and the feedback controller that generated the demonstrations.
 
 ## Fixed-start motor-level time comparison
