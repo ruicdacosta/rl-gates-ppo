@@ -40,7 +40,7 @@ def export(run):
             initial = states[0]
         np.testing.assert_array_equal(initial, states[0])
         samples = np.column_stack((states[:, :3], np.linalg.norm(states[:, 3:6], axis=1),
-                                   states[:, 6:10], np.vstack((tape, tape[-1]))))
+                                   states[:, 6:10], np.vstack((tape, tape[-1])), states[:, 3:6]))
         flights.append(dict(**report, update=update, samples=samples.astype(float).round(6).tolist()))
         print(path, update, report["gate_s"][-1], flush=True)
     gates = [dict(p=g.c.tolist(), r=g.R.tolist(), w=g.w, h=g.h) for g in env.environment.gates]
