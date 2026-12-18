@@ -1,0 +1,1899 @@
+{
+  "examples": {
+    "batches": [
+      {
+        "seed": 73101,
+        "completed": 234,
+        "disturbed_successes": 133
+      },
+      {
+        "seed": 73102,
+        "completed": 238,
+        "disturbed_successes": 130
+      },
+      {
+        "seed": 73103,
+        "completed": 245,
+        "disturbed_successes": 138
+      },
+      {
+        "seed": 73104,
+        "completed": 235,
+        "disturbed_successes": 126
+      }
+    ],
+    "samples": 393176,
+    "recent": 28186,
+    "recent_by_gate": [
+      0,
+      3527,
+      7158,
+      9072,
+      2418,
+      3264,
+      2536,
+      211
+    ]
+  },
+  "imitation": [
+    {
+      "step": 0,
+      "clean": 47,
+      "small": 58,
+      "large": 29,
+      "completed": 134,
+      "mean_s": 4.083024024963379
+    },
+    {
+      "step": 25,
+      "clean": 47,
+      "small": 59,
+      "large": 29,
+      "completed": 135,
+      "mean_s": 4.082736015319824
+    },
+    {
+      "step": 75,
+      "clean": 47,
+      "small": 58,
+      "large": 27,
+      "completed": 132,
+      "mean_s": 4.082457542419434
+    },
+    {
+      "step": 150,
+      "clean": 47,
+      "small": 61,
+      "large": 27,
+      "completed": 135,
+      "mean_s": 4.08216667175293
+    },
+    {
+      "step": 300,
+      "clean": 47,
+      "small": 58,
+      "large": 27,
+      "completed": 132,
+      "mean_s": 4.082003593444824
+    }
+  ],
+  "ppo": [
+    {
+      "strength": 0.5,
+      "step": 24,
+      "clean": 47,
+      "small": 57,
+      "large": 25,
+      "completed": 129,
+      "mean_s": 4.080860614776611
+    },
+    {
+      "strength": 0.75,
+      "step": 48,
+      "clean": 47,
+      "small": 58,
+      "large": 26,
+      "completed": 131,
+      "mean_s": 4.079189777374268
+    },
+    {
+      "strength": 1.0,
+      "step": 72,
+      "clean": 47,
+      "small": 51,
+      "large": 25,
+      "completed": 123,
+      "mean_s": 4.078338146209717
+    },
+    {
+      "strength": 1.0,
+      "step": 96,
+      "clean": 45,
+      "small": 52,
+      "large": 22,
+      "completed": 119,
+      "mean_s": 4.077605724334717
+    }
+  ],
+  "holdout": {
+    "tvlqr": {
+      "lateral": {
+        "sha256": "5338e29b90ff29da9e8759d7f1d3d783a584a566af5ee19ce00431363c145621",
+        "seed": 912371,
+        "delay_ms": 10,
+        "reserve_fraction": 0.01,
+        "ranges": {
+          "mass_uniform_fraction": 0.01,
+          "inertia_extra_uniform_fraction": 0.005,
+          "shared_thrust_uniform_fraction": 0.005,
+          "motor_thrust_uniform_fraction": 0.002,
+          "motor_time_constants_uniform_fraction": 0.015,
+          "start_position_uniform_m": 0.002,
+          "start_velocity_extra_uniform_m_s": 0.01,
+          "start_attitude_extra_uniform_deg": 0.3,
+          "measured_position_gaussian_std_m": 0.0005,
+          "measured_velocity_gaussian_std_m_s": 0.003,
+          "measured_attitude_gaussian_std_deg": 0.05,
+          "measured_body_rate_gaussian_std_rad_s": 0.002
+        },
+        "wait_ticks": [
+          10,
+          35
+        ],
+        "baseline": {
+          "completed": 200,
+          "episodes": 200,
+          "ci95": [
+            0.9817246596448638,
+            1.0
+          ],
+          "mean_s": 4.083298206329346,
+          "p95_s": 4.083433151245117,
+          "p05_clearance_m": 0.008496899157762527,
+          "failures": {},
+          "failed_after_gate": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "trials": [
+          {
+            "completed": 200,
+            "episodes": 200,
+            "ci95": [
+              0.9817246596448638,
+              1.0
+            ],
+            "mean_s": 4.083298206329346,
+            "p95_s": 4.083433151245117,
+            "p05_clearance_m": 0.00384987099096179,
+            "failures": {},
+            "failed_after_gate": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "after_gate": 1,
+            "delta_v_m_s": 0.1,
+            "skipped": 0,
+            "paired_losses": 0,
+            "paired_gains": 0
+          },
+          {
+            "completed": 200,
+            "episodes": 200,
+            "ci95": [
+              0.9817246596448638,
+              1.0
+            ],
+            "mean_s": 4.083298206329346,
+            "p95_s": 4.083433151245117,
+            "p05_clearance_m": 0.0032115099020302296,
+            "failures": {},
+            "failed_after_gate": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "after_gate": 2,
+            "delta_v_m_s": 0.1,
+            "skipped": 0,
+            "paired_losses": 0,
+            "paired_gains": 0
+          },
+          {
+            "completed": 200,
+            "episodes": 200,
+            "ci95": [
+              0.9817246596448638,
+              1.0
+            ],
+            "mean_s": 4.083298206329346,
+            "p95_s": 4.083433151245117,
+            "p05_clearance_m": 0.006057067308574915,
+            "failures": {},
+            "failed_after_gate": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "after_gate": 3,
+            "delta_v_m_s": 0.1,
+            "skipped": 0,
+            "paired_losses": 0,
+            "paired_gains": 0
+          },
+          {
+            "completed": 200,
+            "episodes": 200,
+            "ci95": [
+              0.9817246596448638,
+              1.0
+            ],
+            "mean_s": 4.083298206329346,
+            "p95_s": 4.083431720733643,
+            "p05_clearance_m": 0.003985133022069931,
+            "failures": {},
+            "failed_after_gate": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "after_gate": 4,
+            "delta_v_m_s": 0.1,
+            "skipped": 0,
+            "paired_losses": 0,
+            "paired_gains": 0
+          },
+          {
+            "completed": 200,
+            "episodes": 200,
+            "ci95": [
+              0.9817246596448638,
+              1.0
+            ],
+            "mean_s": 4.083297252655029,
+            "p95_s": 4.083438396453857,
+            "p05_clearance_m": 0.005779183469712734,
+            "failures": {},
+            "failed_after_gate": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "after_gate": 5,
+            "delta_v_m_s": 0.1,
+            "skipped": 0,
+            "paired_losses": 0,
+            "paired_gains": 0
+          },
+          {
+            "completed": 125,
+            "episodes": 200,
+            "ci95": [
+              0.5539486258174146,
+              0.6922861517823594
+            ],
+            "mean_s": 4.083566188812256,
+            "p95_s": 4.0838799476623535,
+            "p05_clearance_m": 0.001092208898626268,
+            "failures": {
+              "collision": 75
+            },
+            "failed_after_gate": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              75,
+              0
+            ],
+            "after_gate": 6,
+            "delta_v_m_s": 0.1,
+            "skipped": 0,
+            "paired_losses": 75,
+            "paired_gains": 0
+          },
+          {
+            "completed": 164,
+            "episodes": 200,
+            "ci95": [
+              0.7596189031159926,
+              0.8706310716516028
+            ],
+            "mean_s": 4.083295822143555,
+            "p95_s": 4.083434104919434,
+            "p05_clearance_m": 0.0011289346730336547,
+            "failures": {
+              "collision": 36
+            },
+            "failed_after_gate": [
+              0,
+              36,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "after_gate": 1,
+            "delta_v_m_s": 0.2,
+            "skipped": 0,
+            "paired_losses": 36,
+            "paired_gains": 0
+          },
+          {
+            "completed": 128,
+            "episodes": 200,
+            "ci95": [
+              0.5692860539812826,
+              0.7064952791088335
+            ],
+            "mean_s": 4.0832953453063965,
+            "p95_s": 4.083436489105225,
+            "p05_clearance_m": 0.0021494789980351925,
+            "failures": {
+              "collision": 72
+            },
+            "failed_after_gate": [
+              0,
+              0,
+              72,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "after_gate": 2,
+            "delta_v_m_s": 0.2,
+            "skipped": 0,
+            "paired_losses": 72,
+            "paired_gains": 0
+          },
+          {
+            "completed": 185,
+            "episodes": 200,
+            "ci95": [
+              0.8793157746003387,
+              0.9574171962629073
+            ],
+            "mean_s": 4.083298206329346,
+            "p95_s": 4.083429336547852,
+            "p05_clearance_m": 0.0013254896039143205,
+            "failures": {
+              "collision": 15
+            },
+            "failed_after_gate": [
+              0,
+              0,
+              0,
+              15,
+              0,
+              0,
+              0,
+              0
+            ],
+            "after_gate": 3,
+            "delta_v_m_s": 0.2,
+            "skipped": 0,
+            "paired_losses": 15,
+            "paired_gains": 0
+          },
+          {
+            "completed": 142,
+            "episodes": 200,
+            "ci95": [
+              0.641812547837709,
+              0.7718430106364886
+            ],
+            "mean_s": 4.083297252655029,
+            "p95_s": 4.083437919616699,
+            "p05_clearance_m": 0.0041234418749809265,
+            "failures": {
+              "collision": 58
+            },
+            "failed_after_gate": [
+              0,
+              0,
+              0,
+              0,
+              58,
+              0,
+              0,
+              0
+            ],
+            "after_gate": 4,
+            "delta_v_m_s": 0.2,
+            "skipped": 0,
+            "paired_losses": 58,
+            "paired_gains": 0
+          },
+          {
+            "completed": 168,
+            "episodes": 200,
+            "ci95": [
+              0.7817009846486592,
+              0.8879125023541982
+            ],
+            "mean_s": 4.083304405212402,
+            "p95_s": 4.083469390869141,
+            "p05_clearance_m": 0.0005589008214883506,
+            "failures": {
+              "collision": 32
+            },
+            "failed_after_gate": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              32,
+              0,
+              0
+            ],
+            "after_gate": 5,
+            "delta_v_m_s": 0.2,
+            "skipped": 0,
+            "paired_losses": 32,
+            "paired_gains": 0
+          },
+          {
+            "completed": 104,
+            "episodes": 200,
+            "ci95": [
+              0.448412398660574,
+              0.5909860003619937
+            ],
+            "mean_s": 4.084138870239258,
+            "p95_s": 4.084611892700195,
+            "p05_clearance_m": 0.007586204446852207,
+            "failures": {
+              "collision": 96
+            },
+            "failed_after_gate": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              96,
+              0
+            ],
+            "after_gate": 6,
+            "delta_v_m_s": 0.2,
+            "skipped": 0,
+            "paired_losses": 96,
+            "paired_gains": 0
+          }
+        ]
+      },
+      "mixed": {
+        "seeds": [
+          912411,
+          912412,
+          912413,
+          912414
+        ],
+        "sha256": "5338e29b90ff29da9e8759d7f1d3d783a584a566af5ee19ce00431363c145621",
+        "cases": {
+          "lateral": {
+            "assigned": 200,
+            "completed": 181,
+            "exposed": 198,
+            "multiple": 0,
+            "mean_s": 4.083341598510742
+          },
+          "vertical": {
+            "assigned": 200,
+            "completed": 199,
+            "exposed": 199,
+            "multiple": 0,
+            "mean_s": 4.083292007446289
+          },
+          "angular": {
+            "assigned": 200,
+            "completed": 199,
+            "exposed": 199,
+            "multiple": 0,
+            "mean_s": 4.083271026611328
+          },
+          "gust": {
+            "assigned": 200,
+            "completed": 160,
+            "exposed": 200,
+            "multiple": 0,
+            "mean_s": 4.08337926864624
+          },
+          "multiple": {
+            "assigned": 200,
+            "completed": 176,
+            "exposed": 199,
+            "multiple": 193,
+            "mean_s": 4.083320617675781
+          }
+        }
+      }
+    },
+    "original": {
+      "lateral": {
+        "sha256": "085245e704f7d7c4d7bfadf304a164b46b77473b9deb5b11f917a83875806bbc",
+        "seed": 912371,
+        "delay_ms": 10,
+        "reserve_fraction": 0.01,
+        "ranges": {
+          "mass_uniform_fraction": 0.01,
+          "inertia_extra_uniform_fraction": 0.005,
+          "shared_thrust_uniform_fraction": 0.005,
+          "motor_thrust_uniform_fraction": 0.002,
+          "motor_time_constants_uniform_fraction": 0.015,
+          "start_position_uniform_m": 0.002,
+          "start_velocity_extra_uniform_m_s": 0.01,
+          "start_attitude_extra_uniform_deg": 0.3,
+          "measured_position_gaussian_std_m": 0.0005,
+          "measured_velocity_gaussian_std_m_s": 0.003,
+          "measured_attitude_gaussian_std_deg": 0.05,
+          "measured_body_rate_gaussian_std_rad_s": 0.002
+        },
+        "wait_ticks": [
+          10,
+          35
+        ],
+        "baseline": {
+          "completed": 194,
+          "episodes": 200,
+          "ci95": [
+            0.935849373294973,
+            0.9889125443277452
+          ],
+          "mean_s": 4.080922603607178,
+          "p95_s": 4.101564407348633,
+          "p05_clearance_m": 0.0013640780234709382,
+          "failures": {
+            "collision": 6
+          },
+          "failed_after_gate": [
+            1,
+            0,
+            0,
+            3,
+            0,
+            0,
+            2,
+            0
+          ]
+        },
+        "trials": [
+          {
+            "completed": 181,
+            "episodes": 199,
+            "ci95": [
+              0.860814699366745,
+              0.9455087343896416
+            ],
+            "mean_s": 4.079967975616455,
+            "p95_s": 4.099545478820801,
+            "p05_clearance_m": 0.0007687732577323914,
+            "failures": {
+              "collision": 16,
+              "speed": 2
+            },
+            "failed_after_gate": [
+              0,
+              10,
+              4,
+              3,
+              1,
+              0,
+              0,
+              0
+            ],
+            "after_gate": 1,
+            "delta_v_m_s": 0.1,
+            "skipped": 1,
+            "paired_losses": 17,
+            "paired_gains": 4
+          },
+          {
+            "completed": 102,
+            "episodes": 199,
+            "ci95": [
+              0.44087004915282885,
+              0.5838757703838593
+            ],
+            "mean_s": 4.083354949951172,
+            "p95_s": 4.103231430053711,
+            "p05_clearance_m": 0.0001700032444205135,
+            "failures": {
+              "collision": 97
+            },
+            "failed_after_gate": [
+              0,
+              0,
+              56,
+              38,
+              2,
+              0,
+              1,
+              0
+            ],
+            "after_gate": 2,
+            "delta_v_m_s": 0.1,
+            "skipped": 1,
+            "paired_losses": 93,
+            "paired_gains": 1
+          },
+          {
+            "completed": 95,
+            "episodes": 199,
+            "ci95": [
+              0.4062744488009125,
+              0.5491830971032451
+            ],
+            "mean_s": 4.08235502243042,
+            "p95_s": 4.101528167724609,
+            "p05_clearance_m": 0.000704818987287581,
+            "failures": {
+              "collision": 104
+            },
+            "failed_after_gate": [
+              0,
+              0,
+              0,
+              100,
+              4,
+              0,
+              0,
+              0
+            ],
+            "after_gate": 3,
+            "delta_v_m_s": 0.1,
+            "skipped": 1,
+            "paired_losses": 100,
+            "paired_gains": 1
+          },
+          {
+            "completed": 195,
+            "episodes": 196,
+            "ci95": [
+              0.9719025653049551,
+              0.9998708358526911
+            ],
+            "mean_s": 4.081486225128174,
+            "p95_s": 4.1006364822387695,
+            "p05_clearance_m": 0.0011230006348341703,
+            "failures": {
+              "collision": 1
+            },
+            "failed_after_gate": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0
+            ],
+            "after_gate": 4,
+            "delta_v_m_s": 0.1,
+            "skipped": 4,
+            "paired_losses": 1,
+            "paired_gains": 2
+          },
+          {
+            "completed": 171,
+            "episodes": 196,
+            "ci95": [
+              0.8174907156414888,
+              0.9157266094238159
+            ],
+            "mean_s": 4.080680847167969,
+            "p95_s": 4.098714828491211,
+            "p05_clearance_m": 0.0005519948899745941,
+            "failures": {
+              "collision": 25
+            },
+            "failed_after_gate": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              21,
+              4,
+              0
+            ],
+            "after_gate": 5,
+            "delta_v_m_s": 0.1,
+            "skipped": 4,
+            "paired_losses": 23,
+            "paired_gains": 0
+          },
+          {
+            "completed": 192,
+            "episodes": 196,
+            "ci95": [
+              0.9485739839984108,
+              0.9944121368087706
+            ],
+            "mean_s": 4.081063270568848,
+            "p95_s": 4.101512432098389,
+            "p05_clearance_m": 0.0014771718997508287,
+            "failures": {
+              "collision": 4
+            },
+            "failed_after_gate": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              4,
+              0
+            ],
+            "after_gate": 6,
+            "delta_v_m_s": 0.1,
+            "skipped": 4,
+            "paired_losses": 3,
+            "paired_gains": 1
+          },
+          {
+            "completed": 58,
+            "episodes": 199,
+            "ci95": [
+              0.22934856974940943,
+              0.35989815588008417
+            ],
+            "mean_s": 4.0806965827941895,
+            "p95_s": 4.103357791900635,
+            "p05_clearance_m": 0.001718504005111754,
+            "failures": {
+              "collision": 101,
+              "speed": 41
+            },
+            "failed_after_gate": [
+              0,
+              111,
+              29,
+              1,
+              0,
+              0,
+              0,
+              0
+            ],
+            "after_gate": 1,
+            "delta_v_m_s": 0.2,
+            "skipped": 1,
+            "paired_losses": 136,
+            "paired_gains": 0
+          },
+          {
+            "completed": 42,
+            "episodes": 199,
+            "ci95": [
+              0.15654643332296472,
+              0.27438461594654256
+            ],
+            "mean_s": 4.092730522155762,
+            "p95_s": 4.1144938468933105,
+            "p05_clearance_m": 0.00023439526557922363,
+            "failures": {
+              "collision": 157
+            },
+            "failed_after_gate": [
+              0,
+              0,
+              97,
+              58,
+              2,
+              0,
+              0,
+              0
+            ],
+            "after_gate": 2,
+            "delta_v_m_s": 0.2,
+            "skipped": 1,
+            "paired_losses": 152,
+            "paired_gains": 0
+          },
+          {
+            "completed": 41,
+            "episodes": 199,
+            "ci95": [
+              0.152093897159148,
+              0.2689444614445131
+            ],
+            "mean_s": 4.089993953704834,
+            "p95_s": 4.1077165603637695,
+            "p05_clearance_m": 0.00012384355068206787,
+            "failures": {
+              "collision": 158
+            },
+            "failed_after_gate": [
+              0,
+              0,
+              0,
+              150,
+              8,
+              0,
+              0,
+              0
+            ],
+            "after_gate": 3,
+            "delta_v_m_s": 0.2,
+            "skipped": 1,
+            "paired_losses": 153,
+            "paired_gains": 0
+          },
+          {
+            "completed": 94,
+            "episodes": 196,
+            "ci95": [
+              0.40788090430585233,
+              0.5519293605689634
+            ],
+            "mean_s": 4.0820794105529785,
+            "p95_s": 4.102482318878174,
+            "p05_clearance_m": 0.00029321425245143473,
+            "failures": {
+              "collision": 102
+            },
+            "failed_after_gate": [
+              0,
+              0,
+              0,
+              0,
+              50,
+              28,
+              24,
+              0
+            ],
+            "after_gate": 4,
+            "delta_v_m_s": 0.2,
+            "skipped": 4,
+            "paired_losses": 100,
+            "paired_gains": 0
+          },
+          {
+            "completed": 108,
+            "episodes": 196,
+            "ci95": [
+              0.47851593216613836,
+              0.6219581029278441
+            ],
+            "mean_s": 4.082935333251953,
+            "p95_s": 4.102099418640137,
+            "p05_clearance_m": 0.0006423651939257979,
+            "failures": {
+              "collision": 88
+            },
+            "failed_after_gate": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              86,
+              2,
+              0
+            ],
+            "after_gate": 5,
+            "delta_v_m_s": 0.2,
+            "skipped": 4,
+            "paired_losses": 86,
+            "paired_gains": 0
+          },
+          {
+            "completed": 157,
+            "episodes": 196,
+            "ci95": [
+              0.7381835656799605,
+              0.8545140204762572
+            ],
+            "mean_s": 4.081174373626709,
+            "p95_s": 4.101369857788086,
+            "p05_clearance_m": 0.00040421338053420186,
+            "failures": {
+              "collision": 39
+            },
+            "failed_after_gate": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              39,
+              0
+            ],
+            "after_gate": 6,
+            "delta_v_m_s": 0.2,
+            "skipped": 4,
+            "paired_losses": 38,
+            "paired_gains": 1
+          }
+        ]
+      },
+      "mixed": {
+        "seeds": [
+          912411,
+          912412,
+          912413,
+          912414
+        ],
+        "sha256": "085245e704f7d7c4d7bfadf304a164b46b77473b9deb5b11f917a83875806bbc",
+        "cases": {
+          "lateral": {
+            "assigned": 200,
+            "completed": 131,
+            "exposed": 195,
+            "multiple": 0,
+            "mean_s": 4.0847296714782715
+          },
+          "vertical": {
+            "assigned": 200,
+            "completed": 163,
+            "exposed": 199,
+            "multiple": 0,
+            "mean_s": 4.08177375793457
+          },
+          "angular": {
+            "assigned": 200,
+            "completed": 198,
+            "exposed": 199,
+            "multiple": 0,
+            "mean_s": 4.081271648406982
+          },
+          "gust": {
+            "assigned": 200,
+            "completed": 116,
+            "exposed": 198,
+            "multiple": 0,
+            "mean_s": 4.082927227020264
+          },
+          "multiple": {
+            "assigned": 200,
+            "completed": 90,
+            "exposed": 200,
+            "multiple": 140,
+            "mean_s": 4.084925651550293
+          }
+        }
+      }
+    },
+    "imitation": {
+      "lateral": {
+        "sha256": "eb00042b4db439c346644d23758744d3e7716bb3d6ac352258335c031cb57fa0",
+        "seed": 912371,
+        "delay_ms": 10,
+        "reserve_fraction": 0.01,
+        "ranges": {
+          "mass_uniform_fraction": 0.01,
+          "inertia_extra_uniform_fraction": 0.005,
+          "shared_thrust_uniform_fraction": 0.005,
+          "motor_thrust_uniform_fraction": 0.002,
+          "motor_time_constants_uniform_fraction": 0.015,
+          "start_position_uniform_m": 0.002,
+          "start_velocity_extra_uniform_m_s": 0.01,
+          "start_attitude_extra_uniform_deg": 0.3,
+          "measured_position_gaussian_std_m": 0.0005,
+          "measured_velocity_gaussian_std_m_s": 0.003,
+          "measured_attitude_gaussian_std_deg": 0.05,
+          "measured_body_rate_gaussian_std_rad_s": 0.002
+        },
+        "wait_ticks": [
+          10,
+          35
+        ],
+        "baseline": {
+          "completed": 195,
+          "episodes": 200,
+          "ci95": [
+            0.9426256488731541,
+            0.9918338338091575
+          ],
+          "mean_s": 4.080272197723389,
+          "p95_s": 4.100992202758789,
+          "p05_clearance_m": 0.00109077466186136,
+          "failures": {
+            "collision": 5
+          },
+          "failed_after_gate": [
+            1,
+            0,
+            0,
+            3,
+            0,
+            0,
+            1,
+            0
+          ]
+        },
+        "trials": [
+          {
+            "completed": 175,
+            "episodes": 199,
+            "ci95": [
+              0.82588387759787,
+              0.9211775601285008
+            ],
+            "mean_s": 4.079545974731445,
+            "p95_s": 4.099294662475586,
+            "p05_clearance_m": 0.000983326113782823,
+            "failures": {
+              "collision": 21,
+              "speed": 3
+            },
+            "failed_after_gate": [
+              0,
+              15,
+              5,
+              4,
+              0,
+              0,
+              0,
+              0
+            ],
+            "after_gate": 1,
+            "delta_v_m_s": 0.1,
+            "skipped": 1,
+            "paired_losses": 23,
+            "paired_gains": 3
+          },
+          {
+            "completed": 100,
+            "episodes": 199,
+            "ci95": [
+              0.43095093094181725,
+              0.5739982339673737
+            ],
+            "mean_s": 4.082516193389893,
+            "p95_s": 4.102849006652832,
+            "p05_clearance_m": 0.00038352684350684285,
+            "failures": {
+              "collision": 99
+            },
+            "failed_after_gate": [
+              0,
+              0,
+              63,
+              35,
+              1,
+              0,
+              0,
+              0
+            ],
+            "after_gate": 2,
+            "delta_v_m_s": 0.1,
+            "skipped": 1,
+            "paired_losses": 96,
+            "paired_gains": 1
+          },
+          {
+            "completed": 94,
+            "episodes": 199,
+            "ci95": [
+              0.4013599862722621,
+              0.5441992549269475
+            ],
+            "mean_s": 4.081835746765137,
+            "p95_s": 4.102238655090332,
+            "p05_clearance_m": 0.0006928693619556725,
+            "failures": {
+              "collision": 105
+            },
+            "failed_after_gate": [
+              0,
+              0,
+              0,
+              101,
+              4,
+              0,
+              0,
+              0
+            ],
+            "after_gate": 3,
+            "delta_v_m_s": 0.1,
+            "skipped": 1,
+            "paired_losses": 102,
+            "paired_gains": 1
+          },
+          {
+            "completed": 190,
+            "episodes": 196,
+            "ci95": [
+              0.9345639382696653,
+              0.9886846247737633
+            ],
+            "mean_s": 4.08098030090332,
+            "p95_s": 4.101377487182617,
+            "p05_clearance_m": 0.0007361508905887604,
+            "failures": {
+              "collision": 6
+            },
+            "failed_after_gate": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              6,
+              0
+            ],
+            "after_gate": 4,
+            "delta_v_m_s": 0.1,
+            "skipped": 4,
+            "paired_losses": 6,
+            "paired_gains": 1
+          },
+          {
+            "completed": 174,
+            "episodes": 196,
+            "ci95": [
+              0.8350015075158826,
+              0.9283052884666776
+            ],
+            "mean_s": 4.0793561935424805,
+            "p95_s": 4.0996880531311035,
+            "p05_clearance_m": 0.00039911307976581156,
+            "failures": {
+              "collision": 22
+            },
+            "failed_after_gate": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              20,
+              2,
+              0
+            ],
+            "after_gate": 5,
+            "delta_v_m_s": 0.1,
+            "skipped": 4,
+            "paired_losses": 21,
+            "paired_gains": 0
+          },
+          {
+            "completed": 195,
+            "episodes": 196,
+            "ci95": [
+              0.9719025653049551,
+              0.9998708358526911
+            ],
+            "mean_s": 4.08041524887085,
+            "p95_s": 4.101308822631836,
+            "p05_clearance_m": 0.0011919081443920732,
+            "failures": {
+              "collision": 1
+            },
+            "failed_after_gate": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0
+            ],
+            "after_gate": 6,
+            "delta_v_m_s": 0.1,
+            "skipped": 4,
+            "paired_losses": 1,
+            "paired_gains": 1
+          },
+          {
+            "completed": 57,
+            "episodes": 199,
+            "ci95": [
+              0.2247213377710289,
+              0.3546293078276251
+            ],
+            "mean_s": 4.079788684844971,
+            "p95_s": 4.103423595428467,
+            "p05_clearance_m": 0.001519343233667314,
+            "failures": {
+              "collision": 102,
+              "speed": 40
+            },
+            "failed_after_gate": [
+              0,
+              110,
+              30,
+              1,
+              0,
+              0,
+              1,
+              0
+            ],
+            "after_gate": 1,
+            "delta_v_m_s": 0.2,
+            "skipped": 1,
+            "paired_losses": 138,
+            "paired_gains": 0
+          },
+          {
+            "completed": 43,
+            "episodes": 199,
+            "ci95": [
+              0.1610118123856577,
+              0.27981223831701
+            ],
+            "mean_s": 4.091917991638184,
+            "p95_s": 4.112215518951416,
+            "p05_clearance_m": 0.00025343894958496094,
+            "failures": {
+              "collision": 156
+            },
+            "failed_after_gate": [
+              0,
+              0,
+              99,
+              53,
+              4,
+              0,
+              0,
+              0
+            ],
+            "after_gate": 2,
+            "delta_v_m_s": 0.2,
+            "skipped": 1,
+            "paired_losses": 152,
+            "paired_gains": 0
+          },
+          {
+            "completed": 49,
+            "episodes": 199,
+            "ci95": [
+              0.1880566767717966,
+              0.31213099326807303
+            ],
+            "mean_s": 4.089375972747803,
+            "p95_s": 4.110165596008301,
+            "p05_clearance_m": 0.00021779537200927734,
+            "failures": {
+              "collision": 150
+            },
+            "failed_after_gate": [
+              0,
+              0,
+              0,
+              146,
+              4,
+              0,
+              0,
+              0
+            ],
+            "after_gate": 3,
+            "delta_v_m_s": 0.2,
+            "skipped": 1,
+            "paired_losses": 146,
+            "paired_gains": 0
+          },
+          {
+            "completed": 98,
+            "episodes": 196,
+            "ci95": [
+              0.42791818016126504,
+              0.572081819838735
+            ],
+            "mean_s": 4.082218170166016,
+            "p95_s": 4.101608753204346,
+            "p05_clearance_m": 0.0001882202923297882,
+            "failures": {
+              "collision": 98
+            },
+            "failed_after_gate": [
+              0,
+              0,
+              0,
+              0,
+              54,
+              25,
+              19,
+              0
+            ],
+            "after_gate": 4,
+            "delta_v_m_s": 0.2,
+            "skipped": 4,
+            "paired_losses": 97,
+            "paired_gains": 0
+          },
+          {
+            "completed": 105,
+            "episodes": 196,
+            "ci95": [
+              0.4632606824976764,
+              0.6070712710500356
+            ],
+            "mean_s": 4.083040714263916,
+            "p95_s": 4.102206707000732,
+            "p05_clearance_m": 0.0004740551230497658,
+            "failures": {
+              "collision": 91
+            },
+            "failed_after_gate": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              89,
+              2,
+              0
+            ],
+            "after_gate": 5,
+            "delta_v_m_s": 0.2,
+            "skipped": 4,
+            "paired_losses": 90,
+            "paired_gains": 0
+          },
+          {
+            "completed": 155,
+            "episodes": 196,
+            "ci95": [
+              0.7271084102335725,
+              0.845506614877362
+            ],
+            "mean_s": 4.081024169921875,
+            "p95_s": 4.102575778961182,
+            "p05_clearance_m": 0.0007131442544050515,
+            "failures": {
+              "collision": 41
+            },
+            "failed_after_gate": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              41,
+              0
+            ],
+            "after_gate": 6,
+            "delta_v_m_s": 0.2,
+            "skipped": 4,
+            "paired_losses": 40,
+            "paired_gains": 0
+          }
+        ]
+      },
+      "mixed": {
+        "seeds": [
+          912411,
+          912412,
+          912413,
+          912414
+        ],
+        "sha256": "eb00042b4db439c346644d23758744d3e7716bb3d6ac352258335c031cb57fa0",
+        "cases": {
+          "lateral": {
+            "assigned": 200,
+            "completed": 138,
+            "exposed": 195,
+            "multiple": 0,
+            "mean_s": 4.083743095397949
+          },
+          "vertical": {
+            "assigned": 200,
+            "completed": 162,
+            "exposed": 197,
+            "multiple": 0,
+            "mean_s": 4.081595420837402
+          },
+          "angular": {
+            "assigned": 200,
+            "completed": 198,
+            "exposed": 198,
+            "multiple": 0,
+            "mean_s": 4.080724239349365
+          },
+          "gust": {
+            "assigned": 200,
+            "completed": 113,
+            "exposed": 198,
+            "multiple": 0,
+            "mean_s": 4.0822529792785645
+          },
+          "multiple": {
+            "assigned": 200,
+            "completed": 92,
+            "exposed": 200,
+            "multiple": 138,
+            "mean_s": 4.084164142608643
+          }
+        }
+      }
+    },
+    "ppo": {
+      "lateral": {
+        "sha256": "f98976855685277f4030f191e6c77314047a51865886eee3387d6f6cc584f419",
+        "seed": 912371,
+        "delay_ms": 10,
+        "reserve_fraction": 0.01,
+        "ranges": {
+          "mass_uniform_fraction": 0.01,
+          "inertia_extra_uniform_fraction": 0.005,
+          "shared_thrust_uniform_fraction": 0.005,
+          "motor_thrust_uniform_fraction": 0.002,
+          "motor_time_constants_uniform_fraction": 0.015,
+          "start_position_uniform_m": 0.002,
+          "start_velocity_extra_uniform_m_s": 0.01,
+          "start_attitude_extra_uniform_deg": 0.3,
+          "measured_position_gaussian_std_m": 0.0005,
+          "measured_velocity_gaussian_std_m_s": 0.003,
+          "measured_attitude_gaussian_std_deg": 0.05,
+          "measured_body_rate_gaussian_std_rad_s": 0.002
+        },
+        "wait_ticks": [
+          10,
+          35
+        ],
+        "baseline": {
+          "completed": 194,
+          "episodes": 200,
+          "ci95": [
+            0.935849373294973,
+            0.9889125443277452
+          ],
+          "mean_s": 4.078648090362549,
+          "p95_s": 4.098940849304199,
+          "p05_clearance_m": 0.001762224012054503,
+          "failures": {
+            "collision": 5,
+            "speed": 1
+          },
+          "failed_after_gate": [
+            2,
+            0,
+            1,
+            1,
+            2,
+            0,
+            0,
+            0
+          ]
+        },
+        "trials": [
+          {
+            "completed": 164,
+            "episodes": 198,
+            "ci95": [
+              0.7683969244349106,
+              0.8780528908452395
+            ],
+            "mean_s": 4.078161716461182,
+            "p95_s": 4.098440170288086,
+            "p05_clearance_m": 0.0008211411768570542,
+            "failures": {
+              "collision": 26,
+              "speed": 8
+            },
+            "failed_after_gate": [
+              0,
+              14,
+              8,
+              10,
+              2,
+              0,
+              0,
+              0
+            ],
+            "after_gate": 1,
+            "delta_v_m_s": 0.1,
+            "skipped": 2,
+            "paired_losses": 30,
+            "paired_gains": 0
+          },
+          {
+            "completed": 100,
+            "episodes": 197,
+            "ci95": [
+              0.4356112983185305,
+              0.5793845602554105
+            ],
+            "mean_s": 4.081220626831055,
+            "p95_s": 4.102108955383301,
+            "p05_clearance_m": 0.0002248339296784252,
+            "failures": {
+              "collision": 97
+            },
+            "failed_after_gate": [
+              0,
+              0,
+              39,
+              52,
+              6,
+              0,
+              0,
+              0
+            ],
+            "after_gate": 2,
+            "delta_v_m_s": 0.1,
+            "skipped": 3,
+            "paired_losses": 94,
+            "paired_gains": 0
+          },
+          {
+            "completed": 89,
+            "episodes": 197,
+            "ci95": [
+              0.3809400150086274,
+              0.5240865079883049
+            ],
+            "mean_s": 4.081022262573242,
+            "p95_s": 4.101324558258057,
+            "p05_clearance_m": 0.00043144970550201833,
+            "failures": {
+              "collision": 108
+            },
+            "failed_after_gate": [
+              0,
+              0,
+              0,
+              102,
+              6,
+              0,
+              0,
+              0
+            ],
+            "after_gate": 3,
+            "delta_v_m_s": 0.1,
+            "skipped": 3,
+            "paired_losses": 105,
+            "paired_gains": 0
+          },
+          {
+            "completed": 192,
+            "episodes": 194,
+            "ci95": [
+              0.9632574561248909,
+              0.9987490510358282
+            ],
+            "mean_s": 4.079269886016846,
+            "p95_s": 4.099298000335693,
+            "p05_clearance_m": 0.001434974023140967,
+            "failures": {
+              "collision": 2
+            },
+            "failed_after_gate": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              0
+            ],
+            "after_gate": 4,
+            "delta_v_m_s": 0.1,
+            "skipped": 6,
+            "paired_losses": 2,
+            "paired_gains": 0
+          },
+          {
+            "completed": 168,
+            "episodes": 194,
+            "ci95": [
+              0.8098250677459189,
+              0.9105498814847005
+            ],
+            "mean_s": 4.078052997589111,
+            "p95_s": 4.095790386199951,
+            "p05_clearance_m": 0.0006608139956369996,
+            "failures": {
+              "collision": 26
+            },
+            "failed_after_gate": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              22,
+              4,
+              0
+            ],
+            "after_gate": 5,
+            "delta_v_m_s": 0.1,
+            "skipped": 6,
+            "paired_losses": 26,
+            "paired_gains": 0
+          },
+          {
+            "completed": 193,
+            "episodes": 194,
+            "ci95": [
+              0.9716163079584683,
+              0.9998695043504306
+            ],
+            "mean_s": 4.078772068023682,
+            "p95_s": 4.099055767059326,
+            "p05_clearance_m": 0.0014354393351823092,
+            "failures": {
+              "collision": 1
+            },
+            "failed_after_gate": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0
+            ],
+            "after_gate": 6,
+            "delta_v_m_s": 0.1,
+            "skipped": 6,
+            "paired_losses": 1,
+            "paired_gains": 0
+          },
+          {
+            "completed": 33,
+            "episodes": 198,
+            "ci95": [
+              0.11758923051276891,
+              0.22602242207379156
+            ],
+            "mean_s": 4.079263210296631,
+            "p95_s": 4.097505569458008,
+            "p05_clearance_m": 0.0009050920489244163,
+            "failures": {
+              "collision": 106,
+              "speed": 59
+            },
+            "failed_after_gate": [
+              0,
+              121,
+              37,
+              4,
+              3,
+              0,
+              0,
+              0
+            ],
+            "after_gate": 1,
+            "delta_v_m_s": 0.2,
+            "skipped": 2,
+            "paired_losses": 161,
+            "paired_gains": 0
+          },
+          {
+            "completed": 14,
+            "episodes": 197,
+            "ci95": [
+              0.039394732310477215,
+              0.11636266723373108
+            ],
+            "mean_s": 4.092952251434326,
+            "p95_s": 4.112269401550293,
+            "p05_clearance_m": 0.0005721986526623368,
+            "failures": {
+              "collision": 183
+            },
+            "failed_after_gate": [
+              0,
+              0,
+              91,
+              86,
+              6,
+              0,
+              0,
+              0
+            ],
+            "after_gate": 2,
+            "delta_v_m_s": 0.2,
+            "skipped": 3,
+            "paired_losses": 180,
+            "paired_gains": 0
+          },
+          {
+            "completed": 19,
+            "episodes": 197,
+            "ci95": [
+              0.059071074165832904,
+              0.1465134225352052
+            ],
+            "mean_s": 4.088476181030273,
+            "p95_s": 4.11376953125,
+            "p05_clearance_m": 0.0003664426621980965,
+            "failures": {
+              "collision": 178
+            },
+            "failed_after_gate": [
+              0,
+              0,
+              0,
+              170,
+              8,
+              0,
+              0,
+              0
+            ],
+            "after_gate": 3,
+            "delta_v_m_s": 0.2,
+            "skipped": 3,
+            "paired_losses": 175,
+            "paired_gains": 0
+          },
+          {
+            "completed": 117,
+            "episodes": 194,
+            "ci95": [
+              0.530523840059846,
+              0.6724603917576506
+            ],
+            "mean_s": 4.079771041870117,
+            "p95_s": 4.097898483276367,
+            "p05_clearance_m": 0.000401817262172699,
+            "failures": {
+              "collision": 77
+            },
+            "failed_after_gate": [
+              0,
+              0,
+              0,
+              0,
+              23,
+              38,
+              16,
+              0
+            ],
+            "after_gate": 4,
+            "delta_v_m_s": 0.2,
+            "skipped": 6,
+            "paired_losses": 77,
+            "paired_gains": 0
+          },
+          {
+            "completed": 103,
+            "episodes": 194,
+            "ci95": [
+              0.4581204747657632,
+              0.6027756401686287
+            ],
+            "mean_s": 4.080552577972412,
+            "p95_s": 4.099289894104004,
+            "p05_clearance_m": 0.0010788396466523409,
+            "failures": {
+              "collision": 91
+            },
+            "failed_after_gate": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              91,
+              0,
+              0
+            ],
+            "after_gate": 5,
+            "delta_v_m_s": 0.2,
+            "skipped": 6,
+            "paired_losses": 91,
+            "paired_gains": 0
+          },
+          {
+            "completed": 150,
+            "episodes": 194,
+            "ci95": [
+              0.7077390254191789,
+              0.8301054815982848
+            ],
+            "mean_s": 4.078843593597412,
+            "p95_s": 4.097179889678955,
+            "p05_clearance_m": 0.001170264557003975,
+            "failures": {
+              "collision": 44
+            },
+            "failed_after_gate": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              44,
+              0
+            ],
+            "after_gate": 6,
+            "delta_v_m_s": 0.2,
+            "skipped": 6,
+            "paired_losses": 44,
+            "paired_gains": 0
+          }
+        ]
+      },
+      "mixed": {
+        "seeds": [
+          912411,
+          912412,
+          912413,
+          912414
+        ],
+        "sha256": "f98976855685277f4030f191e6c77314047a51865886eee3387d6f6cc584f419",
+        "cases": {
+          "lateral": {
+            "assigned": 200,
+            "completed": 128,
+            "exposed": 194,
+            "multiple": 0,
+            "mean_s": 4.081254959106445
+          },
+          "vertical": {
+            "assigned": 200,
+            "completed": 160,
+            "exposed": 198,
+            "multiple": 0,
+            "mean_s": 4.078639507293701
+          },
+          "angular": {
+            "assigned": 200,
+            "completed": 194,
+            "exposed": 195,
+            "multiple": 0,
+            "mean_s": 4.078613758087158
+          },
+          "gust": {
+            "assigned": 200,
+            "completed": 113,
+            "exposed": 195,
+            "multiple": 0,
+            "mean_s": 4.0792412757873535
+          },
+          "multiple": {
+            "assigned": 200,
+            "completed": 82,
+            "exposed": 198,
+            "multiple": 136,
+            "mean_s": 4.080826759338379
+          }
+        }
+      }
+    }
+  }
+}
