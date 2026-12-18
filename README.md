@@ -78,6 +78,28 @@ Use separate environments because the planner and learning stacks pin different 
 
 Run the stages in order. The expert reads a regenerated quintic solution when present and otherwise uses [the bundled solution](artifacts/bezier5_solution.json). A new training run may yield different checkpoints. The current recipe incorporates changes made during the original research. The frozen snapshots provide the direct route to the published comparison. Generated outputs, local environments, credentials and retired experiments stay outside version control.
 
+## Delayed feedback with the frozen RPM imitation policy
+
+Run these three commands from the repository root to compare identical launches, physical parameters and sensor noise across 1,000 trials with a fixed 10 ms observation delay.
+
+```powershell
+.\.venv-rl\Scripts\python.exe -m motor_il.robustness_audit --holdout
+.\.venv-rl\Scripts\python.exe -m motor_il.robustness_audit --holdout --reserve
+.\.venv-rl\Scripts\python.exe -m motor_il.robustness_audit --holdout --reserve --predict
+```
+
+The reports are under `outputs/rpm_audit` in `holdout`, `reserve/holdout` and `reserve/predicted/holdout`. They record the checkpoint digest, seeds, disturbance ranges, completion counts, exact binomial intervals, successful lap times and failure counts. Remove `--holdout` to run the corresponding exploratory tests with 500 starts per condition.
+
+The optional 1% reserve caps controller demand and predicted transients at 0.396 N. The simulator still checks delivered thrust against 0.400 N. With `predict_delay=True`, RobustEnvironment propagates a timestamped state and gate index using the last issued motor commands and nominal dynamics. It updates the target if a forward crossing occurs inside the predicted interval. The actor and RPM limiter use that same estimate. The first packet is current at reset.
+
+The test assumes known packet age, accurate RPM telemetry at the sampling instant and immediate command application. It excludes radio command delay, packet loss and variable latency. The default training configuration remains unchanged.
+
+### Mid-flight recovery
+
+Run `.\.venv-rl\Scripts\python.exe -m motor_il.midflight_audit` for the paired impulse experiment. It uses the frozen RPM network, a 1% reserve, 10 ms observation delay, prediction and mild randomization. Each of 200 scenarios runs once without a push and once per combination of six gate intervals and two impulse magnitudes. Within a matched scenario, the launch, physical parameters, measurement noise, push side and wait time are held fixed.
+
+The impulse changes horizontal velocity perpendicular to travel by 0.10 or 0.20 m/s at a control boundary 10–35 ticks after the first sample following the selected gate. No immediate telemetry update reveals it. Success requires finishing the lap under the original constraints. In [the output](outputs/rpm_audit/midflight/results.json), skipped flights never reached the push. Paired losses count unperturbed successes that failed with a push, and paired gains count the reverse. Trials reuse starts across legs, so avoid treating pooled outcomes as independent. This experiment covers isolated impulses only.
+
 ## Verification
 
 ```powershell
@@ -85,4 +107,4 @@ Run the stages in order. The expert reads a regenerated quintic solution when pr
 .\.venv-rl\Scripts\python.exe -m pytest -q tests/test_motor_il.py tests/test_motor_ppo.py tests/test_robustness.py tests/test_curriculum.py
 ```
 
-The suites exercise trajectory continuity, numerical validation, worker failures, motor dynamics, gate direction, finish clearance, imitation replay, PPO updates and randomization. The simulation omits drag and rotor gyroscopic inertia. No added latency is active. The randomization ranges are experimental and have not been identified from hardware.
+The suites exercise trajectory continuity, numerical validation, worker failures, motor dynamics, gate direction, finish clearance, imitation replay, PPO updates and randomization. The simulation omits drag and rotor gyroscopic inertia. Added latency is opt-in. The randomization ranges are experimental and have not been identified from hardware.

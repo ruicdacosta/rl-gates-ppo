@@ -47,7 +47,7 @@ class RobustEnvironment(MotorEnvironment):
         physical = base.physical.at[:, :3].add(self.ranges.get('start_position_uniform_m',.02) * amplitude * u[:, 11:14])
         physical = physical.at[:, 3:6].add(self.ranges.get('start_velocity_extra_uniform_m_s',.10) * amplitude * u[:, 14:17])
         # Additional attitude perturbation: uniform rotation vector, each axis ±3°.
-        rv = np.deg2rad(self.ranges.get('start_attitude_extra_uniform_deg',3.)) * amplitude * jax.random.uniform(jax.random.fold_in(sample, 1), (n,3), minval=-1., maxval=1.)
+        rv = jnp.deg2rad(self.ranges.get('start_attitude_extra_uniform_deg',3.)) * amplitude * jax.random.uniform(jax.random.fold_in(sample, 1), (n,3), minval=-1., maxval=1.)
         angle = jnp.linalg.norm(rv, axis=-1, keepdims=True)
         dq = jnp.concatenate((rv*jnp.sinc(angle/(2*jnp.pi))/2,jnp.cos(angle/2)),axis=-1)
         q = physical[:,6:10]
@@ -71,17 +71,52 @@ class RobustEnvironment(MotorEnvironment):
         measured = x.at[:,:3].add(amplitude*self.ranges.get('measured_position_gaussian_std_m',.005)*noise[:,:3])
         measured = measured.at[:,3:6].add(amplitude*self.ranges.get('measured_velocity_gaussian_std_m_s',.03)*noise[:,3:6])
         measured = measured.at[:,10:13].add(amplitude*self.ranges.get('measured_body_rate_gaussian_std_rad_s',.02)*noise[:,6:9])
-        rv = amplitude*np.deg2rad(self.ranges.get('measured_attitude_gaussian_std_deg',.5))*noise[:,9:12]
+        rv = amplitude*jnp.deg2rad(self.ranges.get('measured_attitude_gaussian_std_deg',.5))*noise[:,9:12]
         angle=jnp.linalg.norm(rv,axis=-1,keepdims=True)
         dq=jnp.concatenate((rv*jnp.sinc(angle/(2*jnp.pi))/2,jnp.cos(angle/2)),axis=-1)
         q=x[:,6:10]
         combined=jnp.concatenate((q[:,3:4]*dq[:,:3]+dq[:,3:4]*q[:,:3]+jnp.cross(q[:,:3],dq[:,:3]),
                                   q[:,3:4]*dq[:,3:4]-jnp.sum(q[:,:3]*dq[:,:3],axis=-1,keepdims=True)),axis=-1)
         measured=measured.at[:,6:10].set(combined)
+        if self.settings.get("predict_delay", False):
+            # Timestamp gate progress with the sensor packet, never the live gate.
+            return jnp.concatenate((measured, state.gate[:, None]), axis=1)
         return super()._observe(state.replace(physical=measured))
 
     def _observe(self, state):
-        return state.history[jnp.arange(len(state.gate)),state.delay]
+        packet = state.history[jnp.arange(len(state.gate)),state.delay]
+        if not self.settings.get("predict_delay", False):
+            return packet
+        return super()._observe(self.estimate(state, packet))
+
+    def estimate(self, state, packet):
+        """Replace physical and gate fields with the estimate from a timestamped packet."""
+        x, gate = packet[:, :17], packet[:, 17].astype(jnp.int32)
+        # At reset the first packet is current. The controller knows its own
+        # last issued four commands even when the telemetry is one tick old.
+        stale = (state.delay == 1) & (state.steps > 0)
+        predicted, predicted_gate = self.predict_tick(x, gate, state.previous*self.fmax)
+        return state.replace(
+            physical=jnp.where(stale[:, None], predicted, x),
+            gate=jnp.where(stale, predicted_gate, gate))
+
+    def predict_tick(self, x, gate, command):
+        """Replay a held command using only nominal dynamics and delayed telemetry."""
+        def substep(_, carry):
+            before, index = carry
+            after = self.integrate(before, command)
+            if self.task == "race":
+                i = jnp.minimum(index, len(self.centres)-1)
+                frame, centre = self.frames[i], self.centres[i]
+                a = jnp.sum((before[:, :3]-centre)*frame[:, :, 0], axis=1)
+                b = jnp.sum((after[:, :3]-centre)*frame[:, :, 0], axis=1)
+                fraction = jnp.clip(-a/jnp.maximum(b-a, 1e-9), 0., 1.)
+                hit = before[:, :3]+fraction[:, None]*(after[:, :3]-before[:, :3])
+                local = jnp.einsum('ni,nij->nj', hit-centre, frame)
+                inside = jnp.all(jnp.abs(local[:, 1:]) <= self.openings[i], axis=1)
+                index += ((a <= 0) & (b > 0) & inside & (index < len(self.centres))).astype(jnp.int32)
+            return after, index
+        return jax.lax.fori_loop(0, self.substeps, substep, (x, gate))
 
     def _advance(self, state, latent):
         next_state, info = super()._advance(state, latent)

@@ -8,6 +8,28 @@ from motor_ppo.robust_train import selection_score,source_ready,read_source_stat
 from motor_ppo.ppo import initialize,build_update
 
 
+def test_delay_predictor_uses_only_old_packet_and_issued_command():
+    settings,config=load_settings('config/ppo_after_imitation.yaml')
+    settings.update(observe_rpm=True, predict_delay=True, protect_motor_transient=True)
+    env=RobustEnvironment(settings,config,strength=0.,nominal_fraction=0.)
+    s=env.reset(jax.random.PRNGKey(37),3).replace(delay=jnp.array([1,1,0]))
+    np.testing.assert_allclose(env.observe(s),MotorEnvironment._observe(env,s),atol=2e-6)
+    after,info=env.advance(s,jnp.full((3,4),.15))
+    expected=MotorEnvironment._observe(env,after)
+    np.testing.assert_allclose(env.observe(after),expected,atol=2e-5)
+    np.testing.assert_allclose(info['terminal_observation'],expected,atol=2e-5)
+    # Corrupt all current simulator-only information and the unseen newest packet.
+    hidden=after.replace(physical=after.physical+10, gate=after.gate+2,
+                         factors=after.factors*.75,history=after.history.at[:2,0].set(0.))
+    np.testing.assert_array_equal(env.observe(hidden),env.observe(after))
+    # A crossing during the missing tick should switch to the next target.
+    normal=env.frames[0,:,0]
+    x=s.physical.at[:,:3].set(env.centres[0]-.004*normal)
+    x=x.at[:,3:6].set(normal)
+    _,gate=env.predict_tick(x,jnp.zeros(3,jnp.int32),s.previous*env.fmax)
+    np.testing.assert_array_equal(gate,jnp.ones(3,jnp.int32))
+
+
 def test_nominal_physics_observation_and_events_match():
     settings,config=load_settings('config/ppo_after_imitation.yaml')
     env=MotorEnvironment(settings,config)
