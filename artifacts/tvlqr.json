@@ -1,0 +1,570 @@
+{
+  "selected": "intermediate",
+  "gains": "soft",
+  "validation_seed": 2026,
+  "validation": {
+    "fast": {
+      "open": {
+        "nominal_s": 3.887585401535034,
+        "nominal_gate_s": [
+          0.6957529187202454,
+          1.2940114736557007,
+          1.7779923677444458,
+          2.343193292617798,
+          2.8407371044158936,
+          3.4088447093963623,
+          3.887585401535034
+        ],
+        "completed": 0,
+        "episodes": 100,
+        "mean_s": null,
+        "min_clearance_m": null,
+        "max_error_m": null,
+        "clipped_fraction": 0.0,
+        "failures": {
+          "collision": 35,
+          "nonfinite": 0,
+          "tilt": 4,
+          "rates": 0,
+          "thrust": 0,
+          "speed": 61,
+          "distance": 0,
+          "backward": 0,
+          "miss": 0,
+          "exit_timeout": 0,
+          "timeout": 0
+        },
+        "unfinished": 0
+      },
+      "base": {
+        "nominal_s": 3.887563467025757,
+        "nominal_gate_s": [
+          0.6957536339759827,
+          1.294014573097229,
+          1.7779946327209473,
+          2.3431806564331055,
+          2.8407042026519775,
+          3.4088194370269775,
+          3.887563467025757
+        ],
+        "completed": 14,
+        "episodes": 100,
+        "mean_s": 3.8875629901885986,
+        "min_clearance_m": 0.002226613461971283,
+        "max_error_m": 0.006763993762433529,
+        "clipped_fraction": 0.5044873018903953,
+        "failures": {
+          "collision": 0,
+          "nonfinite": 0,
+          "tilt": 6,
+          "rates": 3,
+          "thrust": 0,
+          "speed": 79,
+          "distance": 0,
+          "backward": 0,
+          "miss": 0,
+          "exit_timeout": 0,
+          "timeout": 0
+        },
+        "unfinished": 0
+      },
+      "tight": {
+        "nominal_s": 3.887563467025757,
+        "nominal_gate_s": [
+          0.6957535743713379,
+          1.294014573097229,
+          1.7779946327209473,
+          2.3431806564331055,
+          2.8407042026519775,
+          3.4088194370269775,
+          3.887563467025757
+        ],
+        "completed": 1,
+        "episodes": 100,
+        "mean_s": 3.887563467025757,
+        "min_clearance_m": 0.0029367879033088684,
+        "max_error_m": 0.0029348593670874834,
+        "clipped_fraction": 0.9326352530541012,
+        "failures": {
+          "collision": 0,
+          "nonfinite": 0,
+          "tilt": 17,
+          "rates": 30,
+          "thrust": 0,
+          "speed": 55,
+          "distance": 0,
+          "backward": 0,
+          "miss": 0,
+          "exit_timeout": 0,
+          "timeout": 0
+        },
+        "unfinished": 0
+      },
+      "soft": {
+        "nominal_s": 3.887563467025757,
+        "nominal_gate_s": [
+          0.6957536339759827,
+          1.294014573097229,
+          1.7779946327209473,
+          2.3431806564331055,
+          2.8407042026519775,
+          3.4088194370269775,
+          3.887563467025757
+        ],
+        "completed": 33,
+        "episodes": 100,
+        "mean_s": 3.887563467025757,
+        "min_clearance_m": 0.0011106282472610474,
+        "max_error_m": 0.010382206179201603,
+        "clipped_fraction": 0.2882882882882883,
+        "failures": {
+          "collision": 0,
+          "nonfinite": 0,
+          "tilt": 0,
+          "rates": 3,
+          "thrust": 0,
+          "speed": 64,
+          "distance": 0,
+          "backward": 0,
+          "miss": 0,
+          "exit_timeout": 0,
+          "timeout": 0
+        },
+        "unfinished": 0
+      }
+    },
+    "tracking": {
+      "open": {
+        "nominal_s": 4.233794212341309,
+        "nominal_gate_s": [
+          0.7807966470718384,
+          1.4333544969558716,
+          1.9572060108184814,
+          2.5768303871154785,
+          3.112494468688965,
+          3.7243998050689697,
+          4.233794212341309
+        ],
+        "completed": 0,
+        "episodes": 100,
+        "mean_s": null,
+        "min_clearance_m": null,
+        "max_error_m": null,
+        "clipped_fraction": 0.0,
+        "failures": {
+          "collision": 60,
+          "nonfinite": 0,
+          "tilt": 0,
+          "rates": 0,
+          "thrust": 0,
+          "speed": 40,
+          "distance": 0,
+          "backward": 0,
+          "miss": 0,
+          "exit_timeout": 0,
+          "timeout": 0
+        },
+        "unfinished": 0
+      },
+      "base": {
+        "nominal_s": 4.233670711517334,
+        "nominal_gate_s": [
+          0.7807970643043518,
+          1.4333568811416626,
+          1.957209825515747,
+          2.5768191814422607,
+          3.11245059967041,
+          3.724309206008911,
+          4.233670711517334
+        ],
+        "completed": 100,
+        "episodes": 100,
+        "mean_s": 4.233670234680176,
+        "min_clearance_m": 0.0152062326669693,
+        "max_error_m": 0.03143111988902092,
+        "clipped_fraction": 0.026962616822429907,
+        "failures": {
+          "collision": 0,
+          "nonfinite": 0,
+          "tilt": 0,
+          "rates": 0,
+          "thrust": 0,
+          "speed": 0,
+          "distance": 0,
+          "backward": 0,
+          "miss": 0,
+          "exit_timeout": 0,
+          "timeout": 0
+        },
+        "unfinished": 0
+      },
+      "tight": {
+        "nominal_s": 4.233670711517334,
+        "nominal_gate_s": [
+          0.7807971239089966,
+          1.4333568811416626,
+          1.957209825515747,
+          2.5768191814422607,
+          3.11245059967041,
+          3.724309206008911,
+          4.233670711517334
+        ],
+        "completed": 96,
+        "episodes": 100,
+        "mean_s": 4.233670234680176,
+        "min_clearance_m": 0.013438776135444641,
+        "max_error_m": 0.02648102678358555,
+        "clipped_fraction": 0.04649192865267795,
+        "failures": {
+          "collision": 0,
+          "nonfinite": 0,
+          "tilt": 1,
+          "rates": 3,
+          "thrust": 0,
+          "speed": 0,
+          "distance": 0,
+          "backward": 0,
+          "miss": 0,
+          "exit_timeout": 0,
+          "timeout": 0
+        },
+        "unfinished": 0
+      },
+      "soft": {
+        "nominal_s": 4.233670711517334,
+        "nominal_gate_s": [
+          0.7807971239089966,
+          1.4333568811416626,
+          1.957209825515747,
+          2.5768191814422607,
+          3.11245059967041,
+          3.724309206008911,
+          4.233670711517334
+        ],
+        "completed": 100,
+        "episodes": 100,
+        "mean_s": 4.233670234680176,
+        "min_clearance_m": 0.015206173062324524,
+        "max_error_m": 0.022876696661114693,
+        "clipped_fraction": 0.014135514018691588,
+        "failures": {
+          "collision": 0,
+          "nonfinite": 0,
+          "tilt": 0,
+          "rates": 0,
+          "thrust": 0,
+          "speed": 0,
+          "distance": 0,
+          "backward": 0,
+          "miss": 0,
+          "exit_timeout": 0,
+          "timeout": 0
+        },
+        "unfinished": 0
+      }
+    },
+    "intermediate": {
+      "open": {
+        "nominal_s": 4.083330154418945,
+        "nominal_gate_s": [
+          0.7556909322738647,
+          1.3795496225357056,
+          1.8849210739135742,
+          2.4812560081481934,
+          2.9980647563934326,
+          3.589779853820801,
+          4.083330154418945
+        ],
+        "completed": 0,
+        "episodes": 100,
+        "mean_s": null,
+        "min_clearance_m": null,
+        "max_error_m": null,
+        "clipped_fraction": 0.0,
+        "failures": {
+          "collision": 56,
+          "nonfinite": 0,
+          "tilt": 0,
+          "rates": 0,
+          "thrust": 0,
+          "speed": 45,
+          "distance": 0,
+          "backward": 0,
+          "miss": 0,
+          "exit_timeout": 0,
+          "timeout": 0
+        },
+        "unfinished": 0
+      },
+      "base": {
+        "nominal_s": 4.083293914794922,
+        "nominal_gate_s": [
+          0.755690336227417,
+          1.3795467615127563,
+          1.8849236965179443,
+          2.4812893867492676,
+          2.9981393814086914,
+          3.5897908210754395,
+          4.083293914794922
+        ],
+        "completed": 99,
+        "episodes": 100,
+        "mean_s": 4.083293437957764,
+        "min_clearance_m": 0.008742004632949829,
+        "max_error_m": 0.029940927401185036,
+        "clipped_fraction": 0.03843899579955065,
+        "failures": {
+          "collision": 0,
+          "nonfinite": 0,
+          "tilt": 0,
+          "rates": 0,
+          "thrust": 0,
+          "speed": 1,
+          "distance": 0,
+          "backward": 0,
+          "miss": 0,
+          "exit_timeout": 0,
+          "timeout": 0
+        },
+        "unfinished": 0
+      },
+      "tight": {
+        "nominal_s": 4.083293914794922,
+        "nominal_gate_s": [
+          0.755690336227417,
+          1.3795467615127563,
+          1.8849236965179443,
+          2.4812893867492676,
+          2.9981393814086914,
+          3.5897908210754395,
+          4.083293914794922
+        ],
+        "completed": 90,
+        "episodes": 100,
+        "mean_s": 4.083293437957764,
+        "min_clearance_m": 0.009010352194309235,
+        "max_error_m": 0.02557714283466339,
+        "clipped_fraction": 0.06680971681369043,
+        "failures": {
+          "collision": 0,
+          "nonfinite": 0,
+          "tilt": 1,
+          "rates": 7,
+          "thrust": 0,
+          "speed": 2,
+          "distance": 0,
+          "backward": 0,
+          "miss": 0,
+          "exit_timeout": 0,
+          "timeout": 0
+        },
+        "unfinished": 0
+      },
+      "soft": {
+        "nominal_s": 4.083293914794922,
+        "nominal_gate_s": [
+          0.7556903958320618,
+          1.3795467615127563,
+          1.8849236965179443,
+          2.4812893867492676,
+          2.9981393814086914,
+          3.5897908210754395,
+          4.083293914794922
+        ],
+        "completed": 100,
+        "episodes": 100,
+        "mean_s": 4.083293437957764,
+        "min_clearance_m": 0.00901033729314804,
+        "max_error_m": 0.031203361228108406,
+        "clipped_fraction": 0.019878934624697336,
+        "failures": {
+          "collision": 0,
+          "nonfinite": 0,
+          "tilt": 0,
+          "rates": 0,
+          "thrust": 0,
+          "speed": 0,
+          "distance": 0,
+          "backward": 0,
+          "miss": 0,
+          "exit_timeout": 0,
+          "timeout": 0
+        },
+        "unfinished": 0
+      }
+    }
+  },
+  "held_out": {
+    "8101": {
+      "nominal_s": 4.083293914794922,
+      "nominal_gate_s": [
+        0.7556903958320618,
+        1.3795467615127563,
+        1.8849236965179443,
+        2.4812893867492676,
+        2.9981393814086914,
+        3.5897908210754395,
+        4.083293914794922
+      ],
+      "completed": 100,
+      "episodes": 100,
+      "mean_s": 4.083293437957764,
+      "min_clearance_m": 0.009010352194309235,
+      "max_error_m": 0.026881808415055275,
+      "clipped_fraction": 0.018983050847457626,
+      "failures": {
+        "collision": 0,
+        "nonfinite": 0,
+        "tilt": 0,
+        "rates": 0,
+        "thrust": 0,
+        "speed": 0,
+        "distance": 0,
+        "backward": 0,
+        "miss": 0,
+        "exit_timeout": 0,
+        "timeout": 0
+      },
+      "unfinished": 0
+    },
+    "8102": {
+      "nominal_s": 4.083293914794922,
+      "nominal_gate_s": [
+        0.7556903958320618,
+        1.3795467615127563,
+        1.8849236965179443,
+        2.4812893867492676,
+        2.9981393814086914,
+        3.5897908210754395,
+        4.083293914794922
+      ],
+      "completed": 100,
+      "episodes": 100,
+      "mean_s": 4.083293437957764,
+      "min_clearance_m": 0.00901033729314804,
+      "max_error_m": 0.020487887784838676,
+      "clipped_fraction": 0.017627118644067796,
+      "failures": {
+        "collision": 0,
+        "nonfinite": 0,
+        "tilt": 0,
+        "rates": 0,
+        "thrust": 0,
+        "speed": 0,
+        "distance": 0,
+        "backward": 0,
+        "miss": 0,
+        "exit_timeout": 0,
+        "timeout": 0
+      },
+      "unfinished": 0
+    },
+    "8103": {
+      "nominal_s": 4.083293914794922,
+      "nominal_gate_s": [
+        0.7556903958320618,
+        1.3795467615127563,
+        1.8849236965179443,
+        2.4812893867492676,
+        2.9981393814086914,
+        3.5897908210754395,
+        4.083293914794922
+      ],
+      "completed": 100,
+      "episodes": 100,
+      "mean_s": 4.083293437957764,
+      "min_clearance_m": 0.00901033729314804,
+      "max_error_m": 0.015552280470728874,
+      "clipped_fraction": 0.015520581113801453,
+      "failures": {
+        "collision": 0,
+        "nonfinite": 0,
+        "tilt": 0,
+        "rates": 0,
+        "thrust": 0,
+        "speed": 0,
+        "distance": 0,
+        "backward": 0,
+        "miss": 0,
+        "exit_timeout": 0,
+        "timeout": 0
+      },
+      "unfinished": 0
+    },
+    "8104": {
+      "nominal_s": 4.083293914794922,
+      "nominal_gate_s": [
+        0.7556903958320618,
+        1.3795467615127563,
+        1.8849236965179443,
+        2.4812893867492676,
+        2.9981393814086914,
+        3.5897908210754395,
+        4.083293914794922
+      ],
+      "completed": 100,
+      "episodes": 100,
+      "mean_s": 4.083293437957764,
+      "min_clearance_m": 0.00901033729314804,
+      "max_error_m": 0.018660198897123337,
+      "clipped_fraction": 0.01847457627118644,
+      "failures": {
+        "collision": 0,
+        "nonfinite": 0,
+        "tilt": 0,
+        "rates": 0,
+        "thrust": 0,
+        "speed": 0,
+        "distance": 0,
+        "backward": 0,
+        "miss": 0,
+        "exit_timeout": 0,
+        "timeout": 0
+      },
+      "unfinished": 0
+    },
+    "8105": {
+      "nominal_s": 4.083293914794922,
+      "nominal_gate_s": [
+        0.7556903958320618,
+        1.3795467615127563,
+        1.8849236965179443,
+        2.4812893867492676,
+        2.9981393814086914,
+        3.5897908210754395,
+        4.083293914794922
+      ],
+      "completed": 99,
+      "episodes": 100,
+      "mean_s": 4.083293437957764,
+      "min_clearance_m": 0.00901033729314804,
+      "max_error_m": 0.01460815966129303,
+      "clipped_fraction": 0.01846108764132744,
+      "failures": {
+        "collision": 0,
+        "nonfinite": 0,
+        "tilt": 0,
+        "rates": 0,
+        "thrust": 0,
+        "speed": 1,
+        "distance": 0,
+        "backward": 0,
+        "miss": 0,
+        "exit_timeout": 0,
+        "timeout": 0
+      },
+      "unfinished": 0
+    }
+  },
+  "completed": 499,
+  "episodes": 500,
+  "dataset": {
+    "samples": 123900,
+    "successful_laps": 300,
+    "seeds": [
+      8201,
+      8202,
+      8203
+    ]
+  }
+}

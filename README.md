@@ -4,6 +4,8 @@ How much lap speed does a neural controller give up to finish more races when th
 
 ## Fixed-start motor-level time comparison
 
+The [TVLQR expert](motor_il/README.md#time-varying-lqr-expert) tracks a 4.083 s reference and completed 499 of 500 held-out launches with initial velocity and attitude errors. The model was nominal throughout. The viewer's **First flight** selector switches between this feedback controller and the original frozen imitation network.
+
 Download [the standalone four-flight viewer](artifacts/four.html) and open it locally in a browser. It includes the recorded positions, attitudes, speeds and gate times. Overlay the flights or select **Side by side**. Click a timing row's leg button to pause when the fastest flight reaches that gate. The robustness selector switches between the best validated checkpoint (5,700) and the last saved checkpoint (6,351).
 
 The viewer uses the local training run's frozen imitation and performance checkpoints plus its two robustness snapshots. These were evaluated from the same initial state with no randomization. Each network's motor sequence was replayed through the same simulator as optimal control and checked against the original gate times. With the full training outputs present, run `python -m motor_ppo.four_replay` to regenerate `outputs/ppo_robustness/four.html`. The standalone HTML works without those training files.

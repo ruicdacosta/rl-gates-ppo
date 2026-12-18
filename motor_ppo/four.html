@@ -29,6 +29,7 @@ td.winner{color:#63ecd1;font-weight:700}tfoot{font-weight:bold}#splits .row{just
 </style>
 <main>
 <header><div><h1>CrazyRun · Four-flight replay</h1><p>Same hover start · Nominal physics · 100 Hz motor commands · 1 kHz RK4</p></div>
+<label>First flight <select id="expert"><option value="5">TVLQR expert</option><option value="0">Imitation learning</option></select></label>
 <label>Robustness PPO <select id="checkpoint"></select></label></header>
 <div class="grid"><section class="panel">
 <div class="row"><button id="overlay" class="active">Overlay</button><button id="tiles">Side by side</button>
@@ -53,8 +54,9 @@ const visible=[true,true,true,true];
 for(const k of [2,4])$('checkpoint').add(new Option((k===2?'Best validated':'Last saved')+' · '+data.flights[k].update,k));
 function setup(){
  flights=data.flights.slice(0,4); flights[2]=data.flights[+$('checkpoint').value];
+ flights[0]=data.flights[+$('expert').value];names[0]=flights[0].expert?'TVLQR expert':'Imitation learning';
  duration=Math.max(...flights.map(f=>f.ticks*data.dt));$('seek').max=duration;
- $('cards').innerHTML=flights.map((f,i)=>'<article style="--c:'+colors[i]+'"><div class="title"><label><input type="checkbox" id="visible'+i+'" '+(visible[i]?'checked':'')+'>'+names[i]+'</label><strong>'+f.gate_s[6].toFixed(3)+' s</strong></div><small>'+(f.update?'Update '+f.update:'Fixed commands')+' · '+(1000*f.clearance_m).toFixed(2)+' mm clearance</small><div class="bars">'+('<i></i>'.repeat(7))+'</div><div class="title" id="live'+i+'"></div></article>').join('');
+ $('cards').innerHTML=flights.map((f,i)=>'<article style="--c:'+colors[i]+'"><div class="title"><label><input type="checkbox" id="visible'+i+'" '+(visible[i]?'checked':'')+'>'+names[i]+'</label><strong>'+f.gate_s[6].toFixed(3)+' s</strong></div><small>'+(f.expert?'State feedback':f.update?'Update '+f.update:'Fixed commands')+' · '+(1000*f.clearance_m).toFixed(2)+' mm clearance</small><div class="bars">'+('<i></i>'.repeat(7))+'</div><div class="title" id="live'+i+'"></div></article>').join('');
  flights.forEach((f,i)=>$('visible'+i).onchange=e=>visible[i]=e.target.checked);
  flights.forEach((f,i)=>{
    $('live'+i).insertAdjacentHTML('afterend','<div class="telemetry">'+['Vx','Vy','Vz','Roll','Pitch','Yaw'].map((key,j)=>'<span><small>'+key+'</small><b id="v'+i+j+'"></b></span>').join('')+'</div>');
@@ -166,7 +168,7 @@ function paint(now){
 function pause(value){playing=!value;$('play').textContent=playing?'Pause':'Play'}
 $('play').onclick=()=>pause(playing);$('restart').onclick=()=>{time=0;pause(false)};
 $('seek').oninput=e=>{time=+e.target.value;pause(true)};
-$('checkpoint').onchange=setup;$('mode').onchange=table;
+$('expert').onchange=setup;$('checkpoint').onchange=setup;$('mode').onchange=table;
 $('top').onclick=()=>{pitch=Math.PI/2;yaw=0;zoom=1};
 $('reset').onclick=()=>{pitch=.89;yaw=.17;zoom=1};
 for(const id of ['tiles','overlay'])$(id).onclick=()=>{tiles=id==='tiles';$('tiles').classList.toggle('active',tiles);$('overlay').classList.toggle('active',!tiles)};

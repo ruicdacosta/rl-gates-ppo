@@ -15,6 +15,26 @@ def render(run):
     atomic_bytes(run/"four.html", page.encode())
 
 
+def lqr_flight():
+    from motor_il.tvlqr import environment, evaluator, evaluate, summarize
+    env = environment()
+    with np.load("artifacts/tvlqr.npz") as expert:
+        result = evaluate(evaluator(env, 1), 2026, expert["reference"], expert["demand"], expert["gains"])
+    report = summarize(result)
+    _, (physical, u, _, active, _, _, _, clearance, *_) = result
+    n = int(active[:, 0].sum())
+    if report["nominal_s"] is None:
+        raise RuntimeError("TVLQR failed nominal replay")
+    # The scan records the state before each step, including the first inactive step.
+    states = physical[:n+1, 0]
+    np.testing.assert_array_equal(states[0], np.load("artifacts/free_time.npz")["states"][0])
+    samples = np.column_stack((states[:, :3], np.linalg.norm(states[:, 3:6], axis=1),
+                               states[:, 6:10], np.vstack((u[:n, 0], u[n-1, 0])), states[:, 3:6]))
+    return dict(update=None, expert=True, ticks=n, gate_s=report["nominal_gate_s"],
+                clearance_m=float(clearance[:n, 0].min()), success=True, flags=0,
+                samples=samples.astype(float).round(6).tolist())
+
+
 def export(run):
     env, replay = nominal()
     flights = []
@@ -43,6 +63,7 @@ def export(run):
                                    states[:, 6:10], np.vstack((tape, tape[-1])), states[:, 3:6]))
         flights.append(dict(**report, update=update, samples=samples.astype(float).round(6).tolist()))
         print(path, update, report["gate_s"][-1], flush=True)
+    flights.append(lqr_flight())
     gates = [dict(p=g.c.tolist(), r=g.R.tolist(), w=g.w, h=g.h) for g in env.environment.gates]
     write_json(run/"four.json", dict(dt=env.dt, physics=env.h, gates=gates, flights=flights))
     render(run)

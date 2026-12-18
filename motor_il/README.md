@@ -1,5 +1,38 @@
 # Four-motor expert and imitation learning
 
+## Time-varying LQR expert
+
+The [controller](tvlqr.py) linearizes the exact ten-substep RK4 transition along each verified reference and solves a finite-horizon Riccati recursion backward. Every 10 ms it uses the current 17-state simulator measurement and the reference at that time. The quaternion is sign-aligned before subtraction. Rotor speeds are scaled by 20,000 RPM. The four feedback outputs adjust normalized motor speed demands, which are squared and multiplied by maximum motor thrust to obtain commands in newtons.
+
+The controller clips individual and collective commands. As motors spin up faster than they spin down, delivered thrust can still exceed the collective limit during a transient. A predictor computes the four first-order motor responses at each upcoming millisecond. If needed, bisection reduces the four speed demands by a common factor. The unmodified simulator checks the actual result.
+
+The [planner](tracking_reference.py) uses the 3.888 s lap as a starting guess. It reserves control authority by tightening speed, tilt, collective thrust and obstacle constraints during planning only. Both additional solves reached their iteration limit and passed independent nominal replay. The simulator still imposes the original limits.
+
+| Reference | Nominal time | No feedback | Base LQR | Tight LQR | Soft LQR |
+|---|---:|---:|---:|---:|---:|
+| Fastest verified | 3.888 s | 0/100 | 14/100 | 1/100 | 33/100 |
+| Intermediate | 4.083 s | 0/100 | 99/100 | 90/100 | 100/100 |
+| More clearance | 4.234 s | 0/100 | 100/100 | 96/100 | 100/100 |
+
+These are paired validation starts at seed 2026. Each velocity component has 0.05 m/s Gaussian standard deviation and each initial rotation-vector component has 0.03 rad standard deviation. Position is fixed. No parameter, sensor or wind disturbances are included. Each batch also includes a separate exact hover excluded from the counts. Among controllers completing all validation starts, the fastest mean to the nearest millisecond wins, with less frequent command clipping breaking ties.
+
+The **intermediate reference with soft gains** completed 499/500 new starts at seeds 8101–8105. One exceeded the speed limit. The successful mean was 4.0833 s. This controller has access to full state, including RPM and a reference clock. The learned policies have different information. The test measures initial-error recovery in simulation.
+
+The [expert archive](../artifacts/tvlqr.npz) contains scaled reference states, normalized motor demands and feedback gains. The [report](../artifacts/tvlqr.json) contains validation, test results and dataset counts. Reproduce in the RL environment from the repository root with these commands.
+
+```sh
+python -m motor_il.tracking_reference
+python -m motor_il.tracking_reference --intermediate
+python -m motor_il.tvlqr
+python -m pytest -q tests/test_tvlqr.py
+```
+
+The last simulation stage writes `outputs/tvlqr/imitation_dataset.npz` with 28-element observations, four expert thrust labels in newtons, episode IDs and tick indices. Seeds 8201–8203 supplied 300 successful laps and 123,900 examples. The trajectories converge quickly. Include recovery examples during subsequent DAgger training and split data by episode. The existing imitation trainer below still targets the older expert.
+
+The previous networks remain available in `artifacts/imitation.msgpack` (4,000), `performance.msgpack` (4,860), `frozen_robust.msgpack` (best validated, 5,700) and `frozen_robust_last.msgpack` (6,351). The earlier `robust.msgpack` is the published 5,059 benchmark.
+
+## Original quintic expert
+
 The expert uses the original optimized quintic geometry as its seed. A constrained
 C4 quintic spline fit removes jerk/body-rate jumps and moves the gate offsets
 25% toward the opening centres for tracking clearance. It is exported as exact
