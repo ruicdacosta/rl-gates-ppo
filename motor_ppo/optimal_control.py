@@ -25,12 +25,12 @@ def nominal():
     return MotorEnvironment(settings, config), PhysicalReplay(settings, config)
 
 
-def rollout(env, commands=None):
+def rollout(env, commands=None, *, checkpoint="artifacts/performance.msgpack"):
     key = jax.random.PRNGKey(2026)
     state = env.reset(key, 1)
     if commands is None:
         train = initialize(env.settings, key)
-        raw = serialization.msgpack_restore(Path("artifacts/performance.msgpack").read_bytes())
+        raw = serialization.msgpack_restore(Path(checkpoint).read_bytes())
         params = serialization.from_state_dict(train.params, raw["train"]["params"])
         act = jax.jit(lambda obs: train.apply_fn({"params": params}, obs)[0])
     else:

@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CrazyRun | Four-flight comparison</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#08121e;color:#edf5ff;font:14px system-ui;font-variant-numeric:tabular-nums}main{max-width:1320px;margin:auto;padding:20px}
+header,.row,.title,.controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header,.title{justify-content:space-between}
+h1,h2,p{margin:0}h1{font-size:clamp(21px,3vw,30px);letter-spacing:-.7px}h2{font-size:17px}
+small,p,label{color:#a7bacd;font-size:13px}p{line-height:1.55}header{margin-bottom:16px}
+button,select{background:#182c42;color:inherit;border:1px solid #34516c;padding:8px 11px;border-radius:7px;cursor:pointer;font:inherit}
+button:hover,select:hover{border-color:#97b9dc}button.active,#play{color:#092131;background:#88d8ff;font-weight:650}#play{min-width:76px}
+.grid{display:grid;grid-template-columns:1fr 330px;gap:14px}.panel,article{background:#101f30;border:1px solid #253b51;border-radius:13px;padding:14px;min-width:0}
+#scene{display:block;width:100%;height:clamp(350px,49vh,580px);touch-action:none;cursor:grab}
+#cards{display:grid;gap:10px;grid-template-rows:repeat(4,1fr)}
+article{border-left:4px solid var(--c);display:flex;flex-direction:column;justify-content:center;gap:7px}
+article label,article strong{color:var(--c);font-weight:650;font-size:15px}article strong{font-size:20px}
+input{accent-color:#7ed1ff;cursor:pointer}article input{accent-color:var(--c);margin:0 6px 0 0}
+#clock{font:600 16px monospace}#seek{flex:1;min-width:95px}.controls{border-top:1px solid #284158;padding-top:12px;gap:9px}
+.bars{display:flex;gap:4px}.bars i{height:5px;border-radius:4px;flex:1;background:#33475d}
+#splits{margin:14px 0;overflow:auto}table{width:100%;border-collapse:collapse;font-size:14px;text-align:right}
+td,th{padding:9px;border-bottom:1px solid #233b50;white-space:nowrap}td:first-child,th:first-child{text-align:left}
+td.winner{color:#63ecd1;font-weight:700}tfoot{font-weight:bold}#splits .row{justify-content:space-between;margin-bottom:8px}
+@media(max-width:940px){.grid{grid-template-columns:1fr}#cards{grid-template-columns:repeat(2,1fr);grid-template-rows:auto}main{padding:10px}article{padding:9px}article label{font-size:13px}}
+@media(max-width:580px){#cards{grid-template-columns:1fr}#scene{height:340px}.panel{padding:8px}button,select{padding:6px}.row{gap:6px}}
+</style>
+<main>
+<header><div><h1>CrazyRun · Four-flight replay</h1><p>Same hover start · Nominal physics · 100 Hz motor commands · 1 kHz RK4</p></div>
+<label>Robustness PPO <select id="checkpoint"></select></label></header>
+<div class="grid"><section class="panel">
+<div class="row"><button id="overlay" class="active">Overlay</button><button id="tiles">Side by side</button>
+<button id="top">Top view</button><button id="reset">Reset camera</button><label><input id="paths" type="checkbox" checked> Full paths</label></div>
+<canvas id="scene" aria-label="Synchronized race through seven gates"></canvas>
+<div class="controls"><button id="play">Pause</button><button id="restart">Restart</button><input id="seek" aria-label="Flight time" type="range" min="0" step=".001" value="0">
+<span id="clock"></span><select id="rate" aria-label="Playback speed"><option value=".1">0.1×</option><option value=".25">0.25×</option><option value=".5" selected>0.5×</option><option value="1">1×</option><option value="2">2×</option></select></div>
+</section><aside id="cards"></aside></div>
+<section class="panel" id="splits"><div class="row"><h2>Gate timing · seconds</h2><select id="mode"><option>Time per leg</option><option>Elapsed time</option></select></div><table id="table"></table></section>
+<p>Drag the course to rotate. Scroll to zoom. Select a leg to pause at the fastest crossing. The colored bars show gates passed. Drone icons are enlarged. Lap times stop at G7 and playback continues until each drone clears the frame.</p>
+<p>One fixed-start simulation per flight. The networks use their mean actions. Optimal control replays four precomputed thrust commands at each step. All commands were checked in the same simulator. Clearance is the minimum distance beyond the inflated vehicle boundary.</p>
+</main>
+<script>
+const data=/*DATA*/null, $=id=>document.getElementById(id);
+const names=['Imitation learning','Performance PPO','Robustness PPO','Optimal control'];
+const colors=['#ffaf62','#6ac3ff','#ce9bff','#50e7c2'], canvas=$('scene'),ctx=canvas.getContext('2d');
+let flights, time=0, playing=true, tiles=false, yaw=.17, pitch=.89, zoom=1, last=0, duration;
+const visible=[true,true,true,true];
+for(const k of [2,4])$('checkpoint').add(new Option((k===2?'Best validated':'Last saved')+' · '+data.flights[k].update,k));
+function setup(){
+ flights=data.flights.slice(0,4); flights[2]=data.flights[+$('checkpoint').value];
+ duration=Math.max(...flights.map(f=>f.ticks*data.dt));$('seek').max=duration;
+ $('cards').innerHTML=flights.map((f,i)=>'<article style="--c:'+colors[i]+'"><div class="title"><label><input type="checkbox" id="visible'+i+'" '+(visible[i]?'checked':'')+'>'+names[i]+'</label><strong>'+f.gate_s[6].toFixed(3)+' s</strong></div><small>'+(f.update?'Update '+f.update:'Fixed commands')+' · '+(1000*f.clearance_m).toFixed(2)+' mm clearance</small><div class="bars">'+('<i></i>'.repeat(7))+'</div><div class="title" id="live'+i+'"></div></article>').join('');
+ flights.forEach((f,i)=>$('visible'+i).onchange=e=>visible[i]=e.target.checked);
+ table();
+}
+function table(){
+ let cumulative=$('mode').selectedIndex,html='<thead><tr><th>Leg</th>'+names.map((n,i)=>'<th style="color:'+colors[i]+'">'+n+'</th>').join('')+'</tr></thead><tbody>';
+ for(let k=0;k<7;k++){
+ let a=flights.map(f=>f.gate_s[k]-(cumulative||!k?0:f.gate_s[k-1]));
+ html+='<tr><td><button data-gate="'+k+'">'+(cumulative?'':(k?'G'+k:'Start')+' → ')+'G'+(k+1)+'</button></td>'+a.map(v=>'<td class="'+(v===Math.min(...a)?'winner':'')+'">'+v.toFixed(3)+'</td>').join('')+'</tr>';
+ }
+ $('table').innerHTML=html+'</tbody><tfoot><tr><td>Lap</td>'+flights.map(f=>'<td>'+f.gate_s[6].toFixed(4)+'</td>').join('')+'</tr></tfoot>';
+ for(const b of document.querySelectorAll('[data-gate]'))b.onclick=()=>{time=Math.min(...flights.map(f=>f.gate_s[b.dataset.gate]));pause(true)};
+}
+function corners(g){return [[-1,-1],[1,-1],[1,1],[-1,1],[-1,-1]].map(([u,v])=>g.p.map((p,j)=>p+g.r[j][1]*u*g.w/2+g.r[j][2]*v*g.h/2))}
+function draw(ids,w,h){
+ const co=Math.cos(yaw),si=Math.sin(yaw);
+ const raw=([x,y,z])=>[x*co-y*si,-(x*si+y*co)*Math.sin(pitch)-z*Math.cos(pitch)];
+ let all=data.gates.flatMap(corners).concat([[0,0,.2]]).map(raw),xs=all.map(p=>p[0]),ys=all.map(p=>p[1]);
+ let l=Math.min(...xs),r=Math.max(...xs),t=Math.min(...ys),b=Math.max(...ys);
+ const scale=zoom*Math.min((w-65)/(r-l),(h-61)/(b-t));
+ function proj(p){let [x,y]=raw(p);return [w/2+scale*(x-(l+r)/2),h/2+6+scale*(y-(t+b)/2)]}
+ function line(points,color,size){ctx.strokeStyle=color;ctx.lineWidth=size;ctx.beginPath();for(let p of points)ctx.lineTo(...proj(p));ctx.stroke()}
+ ctx.save();ctx.beginPath();ctx.rect(0,0,w,h);ctx.clip();ctx.lineJoin='round';ctx.lineCap='round';
+ for(let i=-5;i<=1;i+=.5){line([[i,-5,0],[i,1,0]],'#1b3247',1);line([[-5,i,0],[1,i,0]],'#1b3247',1)}
+ ctx.font='600 12px system-ui';ctx.textAlign='center';
+ for(const [i,g] of data.gates.entries()){
+ let c=corners(g),[x,y]=proj(g.p);
+ line([g.p,[g.p[0],g.p[1],0]],'#34516a',1.5);
+ line(c,'#07111d',6);line(c,'#91a7bc',tiles?2:3);
+ ctx.fillStyle='#dae8f7';ctx.fillText('G'+(i+1),x,Math.min(...c.map(p=>proj(p)[1]))-5)
+ }
+ const start=proj([0,0,.2]);ctx.fillStyle='#b9ccdc';ctx.fillText('Start',start[0],start[1]-15);
+ for(let i of ids){
+ let f=flights[i],n=Math.min(f.ticks,Math.floor(time/data.dt));
+ if($('paths').checked)line(f.samples,colors[i]+'65',1.5);
+ line(f.samples.slice(0,n+1),colors[i]+'cf',tiles?1.7:2.4);
+ }
+ for(let i of ids){
+ let f=flights[i],k=Math.min(f.ticks,time/data.dt),n=Math.floor(k),s=f.samples[n].map((v,j)=>v+(k-n)*((f.samples[n+1]||f.samples[n])[j]-v));
+ let [x,y]=proj(s),[qx,qy,qz,qw]=s.slice(4,8);
+ let front=[1-2*(qy*qy+qz*qz),2*(qx*qy+qw*qz),2*(qx*qz-qw*qy)];
+ let side=[2*(qx*qy-qw*qz),1-2*(qx*qx+qz*qz),2*(qy*qz+qw*qx)];
+ ctx.fillStyle=colors[i];ctx.strokeStyle='#07111d';ctx.lineWidth=1.5;
+ for(let a of [-1,1])for(let b of [-1,1]){
+ let [u,v]=raw(front.map((z,j)=>a*z+b*side[j])),size=tiles?4:6;
+ ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+u*size,y+v*size);ctx.strokeStyle=colors[i];ctx.stroke();
+ ctx.beginPath();ctx.arc(x+u*size,y+v*size,size*.65,0,Math.PI*2);ctx.strokeStyle='#061320';ctx.fill();ctx.stroke();
+ }
+ ctx.beginPath();ctx.arc(x,y,tiles?3:4,0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill();ctx.stroke();
+ if(tiles){ctx.textAlign='left';ctx.fillStyle=colors[i];ctx.fillText(names[i],7,15)}
+ }
+ ctx.restore();
+}
+function paint(now){
+ if(playing)time+=Math.min(.1,(now-last)/1000)*Number($('rate').value);
+ last=now;if(time>duration+.55)time=0;
+ let w=canvas.clientWidth,h=canvas.clientHeight,d=devicePixelRatio;
+ if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){canvas.width=Math.round(w*d);canvas.height=Math.round(h*d)}
+ ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);
+ if(tiles)flights.forEach((f,i)=>{ctx.save();ctx.translate(i%2*w/2,Math.floor(i/2)*h/2);if(visible[i])draw([i],w/2,h/2);ctx.restore()});
+ else draw([0,1,2,3].filter(i=>visible[i]),w,h);
+ flights.forEach((f,i)=>{
+ let n=Math.min(f.ticks,Math.floor(time/data.dt)),count=f.gate_s.filter(v=>v<=time).length;
+ let el=$('live'+i),speed=f.samples[n][3];
+ el.textContent=(n===f.ticks?'Cleared':count===7?'Exiting':'Gates '+count+'/7')+'   ·   '+speed.toFixed(2)+' m/s';
+ [...el.previousElementSibling.children].forEach((b,j)=>b.style.background=j<count?colors[i]:'#33475d');
+ });
+ $('seek').value=Math.min(duration,time);$('clock').textContent=Math.min(duration,time).toFixed(2)+' s';
+ requestAnimationFrame(paint);
+}
+function pause(value){playing=!value;$('play').textContent=playing?'Pause':'Play'}
+$('play').onclick=()=>pause(playing);$('restart').onclick=()=>{time=0;pause(false)};
+$('seek').oninput=e=>{time=+e.target.value;pause(true)};
+$('checkpoint').onchange=setup;$('mode').onchange=table;
+$('top').onclick=()=>{pitch=Math.PI/2;yaw=0;zoom=1};
+$('reset').onclick=()=>{pitch=.89;yaw=.17;zoom=1};
+for(const id of ['tiles','overlay'])$(id).onclick=()=>{tiles=id==='tiles';$('tiles').classList.toggle('active',tiles);$('overlay').classList.toggle('active',!tiles)};
+canvas.onpointerdown=e=>canvas.setPointerCapture(e.pointerId);
+canvas.onpointermove=e=>{if(canvas.hasPointerCapture(e.pointerId)){yaw+=e.movementX*.009;pitch=Math.max(.15,Math.min(Math.PI/2,pitch+e.movementY*.009))}};
+canvas.onwheel=e=>{e.preventDefault();zoom=Math.max(.5,Math.min(3,zoom*Math.exp(-e.deltaY*.001)))};
+setup();requestAnimationFrame(paint);
+</script></html>

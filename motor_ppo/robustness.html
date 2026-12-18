@@ -5,7 +5,7 @@
 <section><h2>Validation completion rate</h2><p>Blue: nominal · orange: randomized · dashed: 98% eligibility threshold</p><canvas id="success"></canvas></section>
 <section><h2>Mean successful-lap time</h2><canvas id="lap"></canvas></section>
 <section><h2>Three-policy comparison</h2><p id="split">Waiting for baseline measurements.</p><table><thead><tr><th>Policy</th><th>Nominal completed</th><th>Nominal mean</th><th>Randomized completed</th><th>Randomized mean</th></tr></thead><tbody id="policies"></tbody></table><p>Baseline validation uses 100 cases per condition. The final independent comparison uses 500 unseen cases per condition for all three policies; these cases never select checkpoints.</p></section>
-<section id="viewer" hidden><h2>100 matched runs: imitation | performance PPO | robustness PPO</h2><p><a href="three_policy.html" target="_blank">Open the synchronized 300-drone viewer</a></p><iframe id="replay" title="Three policies, 100 matched runs each" style="height:1650px"></iframe></section>
+<section id="viewer" hidden><h2>Flight comparisons</h2><p><a href="four.html" target="_blank">Compare the three policies with optimal control</a> · <a href="three_policy.html" target="_blank">Open the synchronized 300-drone viewer</a></p><iframe id="replay" title="Three policies, 100 matched runs each" style="height:1650px"></iframe></section>
 <section><h2>Why randomized laps stopped</h2><pre id="failures">Waiting for validation diagnostics.</pre></section><details><summary>Randomization ranges and diagnostics</summary><pre id="details"></pre></details>
 <script>
 const $=id=>document.getElementById(id);let viewing=false;

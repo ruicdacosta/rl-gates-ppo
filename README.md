@@ -4,6 +4,10 @@ How much lap speed does a neural controller give up to finish more races when th
 
 ## Fixed-start motor-level time comparison
 
+Download [the standalone four-flight viewer](artifacts/four.html) and open it locally in a browser. It includes the recorded positions, attitudes, speeds and gate times. Overlay the flights or select **Side by side**. Click a timing row's leg button to pause when the fastest flight reaches that gate. The robustness selector switches between the best validated checkpoint (5,700) and the last saved checkpoint (6,351).
+
+The viewer uses the local training run's frozen imitation and performance checkpoints plus its two robustness snapshots. These were evaluated from the same initial state with no randomization. Each network's motor sequence was replayed through the same simulator as optimal control and checked against the original gate times. With the full training outputs present, run `python -m motor_ppo.four_replay` to regenerate `outputs/ppo_robustness/four.html`. The standalone HTML works without those training files.
+
 From hover at the official start, performance PPO took **5.094193 s**. The earlier regularized search produced a **4.497682 s** lap. With free gate times and a variable number of motor commands, the fastest verified flight took **3.887563 s**. All three cleared the finish frame in the same simulator. PPO took 31.04% longer than this feasible reference. The global optimum is unknown. See the [method and replay instructions](motor_ppo/README.md#fixed-start-motor-optimization) and [crossing times](artifacts/free_time.json).
 
 ![Speed throughout the lap and time saved on each leg relative to performance PPO](artifacts/free_time.png)
