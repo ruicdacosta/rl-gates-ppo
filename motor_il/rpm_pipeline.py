@@ -19,6 +19,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
     parser.add_argument("--updates", type=int, default=5000)
+    parser.add_argument("--resume-performance", action="store_true",
+                        help="Restore an interrupted performance run, including its original training plan")
     args = parser.parse_args()
     root = args.source
     status = root/"pipeline.json"
@@ -45,9 +47,15 @@ def main():
                     test_episodes=100, test_seed=9305, evaluation_interval=50,
                     fine_tuning_source="RPM-aware imitation", seed=9201)
     config = root/"performance.yaml"
-    config.write_text(yaml.safe_dump(settings))
+    if args.resume_performance:
+        if not (speed/"latest.msgpack").is_file() or (robust/"latest.msgpack").exists():
+            parser.error("Expected an interrupted performance checkpoint before robustness training")
+        training_args = ["--resume", str(speed)]
+    else:
+        config.write_text(yaml.safe_dump(settings))
+        training_args = ["--config", str(config)]
     stage("performance")
-    result = subprocess.run([sys.executable,"-u","-m","motor_ppo.train","--config",str(config),"--no-animation"])
+    result = subprocess.run([sys.executable,"-u","-m","motor_ppo.train",*training_args,"--no-animation"])
     if result.returncode not in (0,2):
         raise RuntimeError("Performance training failed")
     report = json.loads((speed/"status.json").read_text())

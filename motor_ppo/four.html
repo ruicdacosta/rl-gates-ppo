@@ -30,33 +30,41 @@ td.winner{color:#63ecd1;font-weight:700}tfoot{font-weight:bold}#splits .row{just
 <main>
 <header><div><h1>CrazyRun · Four-flight replay</h1><p>Same hover start · Nominal physics · 100 Hz motor commands · 1 kHz RK4</p></div>
 <label>First flight <select id="expert"><option value="6">RPM imitation</option><option value="5">TVLQR expert</option><option value="0">Frozen imitation</option></select></label>
-<label>Second flight <select id="second"><option value="1">Frozen performance PPO</option><option value="5">TVLQR expert</option></select></label>
+<label>Second flight <select id="second"><option value="1">Frozen performance PPO</option><option selected value="5">TVLQR expert</option></select></label>
 <label>Robustness PPO <select id="checkpoint"></select></label></header>
 <div class="grid"><section class="panel">
-<div class="row"><button id="overlay" class="active">Overlay</button><button id="tiles">Side by side</button>
+<div class="row"><button id="overlay">Overlay</button><button id="tiles" class="active">Side by side</button>
 <button id="top">Top view</button><button id="reset">Reset camera</button><label><input id="paths" type="checkbox" checked> Full paths</label></div>
 <canvas id="scene" aria-label="Synchronized race through seven gates"></canvas>
 <div class="controls"><button id="play">Pause</button><button id="restart">Restart</button><input id="seek" aria-label="Flight time" type="range" min="0" step=".001" value="0">
 <span id="clock"></span><select id="rate" aria-label="Playback speed"><option value=".1">0.1×</option><option value=".25">0.25×</option><option value=".5" selected>0.5×</option><option value="1">1×</option><option value="2">2×</option></select></div>
-<div class="plot"><label>Flight history <select id="metric"><option>Speed (m/s)</option><option>Vx (m/s)</option><option>Vy (m/s)</option><option>Vz (m/s)</option><option>Roll (°)</option><option>Pitch (°)</option><option>Yaw (°)</option><option>Tilt (°)</option></select></label><small>Click to pause at a time</small></div>
+<div class="plot"><label>Flight history <select id="metric"><option>Speed (m/s)</option><option>Vx (m/s)</option><option>Vy (m/s)</option><option>Vz (m/s)</option><option>Roll (°)</option><option>Pitch (°)</option><option>Yaw (°)</option><option>Tilt (°)</option><option>Acceleration magnitude (m/s²)</option><option>Rate of change of speed (m/s²)</option></select></label><small>Click to pause at a time</small></div>
 <canvas id="trace" aria-label="Flight history by elapsed time"></canvas>
 </section><aside id="cards"></aside></div>
-<p>Velocity in world axes (m/s), Z up. Roll, pitch and yaw in degrees use the body-to-world rotation (ZYX). Tilt measures the angle from vertical.</p>
+<p>Velocity in world axes (m/s), Z up. Roll, pitch and yaw in degrees use the body-to-world rotation (ZYX). Tilt measures the angle from vertical. Acceleration includes turns. Rate of change of speed shows speeding up or braking. Both use 10 ms velocity differences.</p>
+<section class="panel" style="overflow:auto;margin-top:12px"><h2>Launch and peak values through G7</h2><table id="peaks"></table></section>
 <section class="panel" id="splits"><div class="row"><h2>Gate timing · seconds</h2><select id="mode"><option>Time per leg</option><option>Elapsed time</option></select></div><table id="table"></table></section>
 <p>Drag the course to rotate. Scroll to zoom. Select a leg to pause at the fastest crossing. The colored bars show gates passed. Drone icons are enlarged. Lap times stop at G7 and playback continues until each drone clears the frame.</p>
 <p>One fixed-start simulation per flight. The networks use their mean actions. Optimal control replays four precomputed thrust commands at each step. All commands were checked in the same simulator. Clearance is the minimum distance beyond the inflated vehicle boundary.</p>
 </main>
 <script>
 const data=/*DATA*/null, $=id=>document.getElementById(id);
+if(!data){
+ document.querySelector('main').innerHTML='<a href="../artifacts/four.html" style="color:#88d8ff">Open the recorded four-flight replay</a>';
+ location.replace('../artifacts/four.html');
+}else{
 const names=['Imitation learning','Performance PPO','Robustness PPO','Optimal control'];
 const colors=['#ffaf62','#6ac3ff','#ce9bff','#50e7c2'], canvas=$('scene'),ctx=canvas.getContext('2d');
-let flights, time=0, playing=true, tiles=false, yaw=.17, pitch=.89, zoom=1, last=0, duration;
+let flights, time=0, playing=true, tiles=true, yaw=.17, pitch=.89, zoom=1, last=0, duration;
 const visible=[true,true,true,true];
 for(const k of [2,4])$('checkpoint').add(new Option((k===2?'Best validated':'Last saved')+' · '+data.flights[k].update,k));
-function setup(){
+function setup(e){
+ if($('expert').value==='5' && $('second').value==='5'){
+   if(e?.target===$('expert'))$('second').value='1';else $('expert').value='6';
+ }
  flights=data.flights.slice(0,4); flights[2]=data.flights[+$('checkpoint').value];
  flights[0]=data.flights[+$('expert').value];names[0]=flights[0].rpm?'RPM imitation':flights[0].expert?'TVLQR expert':'Frozen imitation';
- flights[1]=data.flights[+$('second').value];names[1]=flights[1].expert?'TVLQR expert':'Performance PPO';
+ flights[1]=data.flights[+$('second').value];names[1]=flights[1].expert?'TVLQR expert':'Frozen performance PPO';
  duration=Math.max(...flights.map(f=>f.ticks*data.dt));$('seek').max=duration;
  $('cards').innerHTML=flights.map((f,i)=>'<article style="--c:'+colors[i]+'"><div class="title"><label><input type="checkbox" id="visible'+i+'" '+(visible[i]?'checked':'')+'>'+names[i]+'</label><strong>'+f.gate_s[6].toFixed(3)+' s</strong></div><small>'+(f.expert?'State feedback':f.update?'Update '+f.update:'Fixed commands')+' · '+(1000*f.clearance_m).toFixed(2)+' mm clearance</small><div class="bars">'+('<i></i>'.repeat(7))+'</div><div class="title" id="live'+i+'"></div></article>').join('');
  flights.forEach((f,i)=>$('visible'+i).onchange=e=>visible[i]=e.target.checked);
@@ -64,14 +72,21 @@ function setup(){
    $('live'+i).insertAdjacentHTML('afterend','<div class="telemetry">'+['Vx','Vy','Vz','Roll','Pitch','Yaw'].map((key,j)=>'<span><small>'+key+'</small><b id="v'+i+j+'"></b></span>').join('')+'</div>');
    f.values=f.samples.map(telemetry);
  });
+ $('peaks').innerHTML='<thead><tr><th>Flight</th><th>2.8 m/s reached</th><th>Peak speed</th><th>Peak acceleration</th><th>Peak tilt</th><th>G1 time</th></tr></thead><tbody>'+flights.map((f,i)=>{
+   const samples=f.values.slice(0,Math.floor(f.gate_s[6]/data.dt)+1);
+   const peak=k=>Math.max(...samples.map(v=>v[k]));
+   const reach=samples.findIndex(v=>v[0]>=2.8);
+   return '<tr><td style="color:'+colors[i]+'">'+names[i]+'</td><td>'+(reach<0?'—':(reach*data.dt).toFixed(2)+' s')+'</td><td>'+peak(0).toFixed(3)+' m/s</td><td>'+peak(8).toFixed(2)+' m/s²</td><td>'+peak(7).toFixed(1)+'°</td><td>'+f.gate_s[0].toFixed(3)+' s</td></tr>';
+ }).join('')+'</tbody>';
  table();
 }
-function telemetry(s){
+function telemetry(s,i,samples){
  const q=s.slice(4,8),norm=Math.hypot(...q),[x,y,z,w]=q.map(v=>v/norm);
  const clamp=v=>Math.max(-1,Math.min(1,v));
  const angles=[Math.atan2(2*(w*x+y*z),1-2*(x*x+y*y)),Math.asin(clamp(2*(w*y-z*x))),
                Math.atan2(2*(w*z+x*y),1-2*(y*y+z*z)),Math.acos(clamp(1-2*(x*x+y*y)))];
- return [s[3],...s.slice(12,15),...angles.map(v=>v*180/Math.PI)];
+ const prev=samples[Math.max(0,i-1)],dv=s.slice(12,15).map((v,j)=>v-prev[12+j]);
+ return [s[3],...s.slice(12,15),...angles.map(v=>v*180/Math.PI),Math.hypot(...dv)/data.dt,(s[3]-prev[3])/data.dt];
 }
 const trace=$('trace');
 trace.onclick=e=>{time=duration*Math.min(1,Math.max(0,(e.offsetX-37)/(trace.clientWidth-48)));pause(true)};
@@ -79,7 +94,7 @@ function historyPlot(){
  const c=trace.getContext('2d'),d=devicePixelRatio,w=trace.clientWidth,h=trace.clientHeight,m=$('metric').selectedIndex;
  if(trace.width!==Math.round(w*d)||trace.height!==Math.round(h*d)){trace.width=Math.round(w*d);trace.height=Math.round(h*d)}
  c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,w,h);
- const limit=m<4?3:m===6?180:60,low=m===0||m===7?0:-limit;
+ const limit=m>=8?15:m<4?3:m===6?180:60,low=m===0||m===7||m===8?0:-limit;
  const X=t=>37+(w-48)*t/duration,Y=v=>11+(h-32)*(limit-v)/(limit-low);
  c.font='11px system-ui';c.fillStyle='#b9ccdc';c.textAlign='right';
  for(const v of [low,(low+limit)/2,limit]){
@@ -161,7 +176,7 @@ function paint(now){
    const digits=j<3?2:1;
    $('v'+i+j).textContent=(+v.toFixed(digits)).toFixed(digits)+(j<3?'':'°');
  });
- el.textContent=(n===f.ticks?'Cleared':count===7?'Exiting':'Gates '+count+'/7')+'   ·   '+speed.toFixed(2)+' m/s';
+ el.textContent=(n===f.ticks?'Cleared':count===7?'Exiting':'Gates '+count+'/7')+' · '+speed.toFixed(2)+' m/s · '+f.values[n][8].toFixed(2)+' m/s²';
  [...el.previousElementSibling.children].forEach((b,j)=>b.style.background=j<count?colors[i]:'#33475d');
  });
  $('seek').value=Math.min(duration,time);$('clock').textContent=Math.min(duration,time).toFixed(2)+' s';
@@ -178,4 +193,5 @@ canvas.onpointerdown=e=>canvas.setPointerCapture(e.pointerId);
 canvas.onpointermove=e=>{if(canvas.hasPointerCapture(e.pointerId)){yaw+=e.movementX*.009;pitch=Math.max(.15,Math.min(Math.PI/2,pitch+e.movementY*.009))}};
 canvas.onwheel=e=>{e.preventDefault();zoom=Math.max(.5,Math.min(3,zoom*Math.exp(-e.deltaY*.001)))};
 setup();requestAnimationFrame(paint);
+}
 </script></html>
