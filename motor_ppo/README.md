@@ -7,25 +7,35 @@ Run these commands from the repository root in the RL environment. The first che
 ```sh
 python -m pytest tests/test_motor_ocp.py -q
 python -m motor_ppo.optimal_control --iterations 40
+python -m motor_ppo.optimal_control --iterations 85 --ratio .94 --output outputs/ocp/r94
+python -m motor_ppo.optimal_control --iterations 85 --ratio .90 --output outputs/ocp/r90
 ```
 
-The [solver](optimal_control.py) starts from the mean actions of the frozen performance policy at the official hover start, with no reset perturbations. It optimizes all 515 command intervals using CasADi and IPOPT multiple shooting. Each independent demand is the square root of the thrust fraction. The 17-state model uses the same fixed RK4 grid, asymmetric motor lag and quaternion normalization as the simulator. A one-hold check starts each interval from the PPO state and compares all 17 outputs against the simulator. Rotor speeds are scaled by 20,000 RPM.
+The [solver](optimal_control.py) starts from the mean actions of the frozen performance policy at the official hover start, with no reset perturbations. It optimizes the full command sequence using CasADi and IPOPT multiple shooting. Each independent demand is the square root of the thrust fraction. The 17-state model uses the same fixed RK4 grid, asymmetric motor lag and quaternion normalization as the simulator. A one-hold check starts each interval from the PPO state and compares all 17 outputs against the simulator. Rotor speeds are scaled by 20,000 RPM.
+
+The original search uses 515 command intervals. The two additional starts resample the same route onto 484 and 464 intervals, including post-finish motion. This changes the initial guess, gate timing windows and available horizon. It preserves the initial state, physical parameters and simulation timestep. Resampled guesses need not be feasible. Only a successful simulator replay can establish a time.
 
 The objective sums 1 ms intervals before the last plane crossing, including the fractional crossing interval. It adds 0.006 seconds per unit of summed squared deviation from the seed demands. Gate timing windows and separating planes around nearby obstacles restrict the search to a neighborhood of the PPO route. The solver enforces tightened limits at 10 ms nodes. The simulator makes the final decision at 1 ms resolution, including aperture, gate order and post-finish motion. Use `--tail 60` to vary only the last 0.6 seconds.
 
-IPOPT reached its 40-iteration budget. Direct playback of the raw iterate collided near G2. An offline linear quadratic regulator corrected shooting errors while generating a fixed command sequence. The saved replay uses those commands from the initial state, without feedback or state resets. The search can retry with the solution blended toward the PPO seed. This run used the full corrected solution.
+| Initial duration | Control intervals | IPOPT iteration limit | Verified time |
+|---|---:|---:|---:|
+| 100% | 515 | 40 | 4.985884 s |
+| 94% | 484 | 85 | 4.687457 s |
+| 90% | 464 | 85 | 4.497682 s |
+
+IPOPT reached the iteration limit in all three searches. An offline linear quadratic regulator corrected shooting errors while generating a fixed command sequence. The saved replay uses those commands from the initial state, without feedback or state resets. The search can retry with the solution blended toward the initial guess. The fastest run used the full corrected solution. The different horizons and iteration budgets mean the table cannot isolate the effect of initialization alone.
 
 | Crossing | PPO (s) | Offline replay (s) | Cumulative saving (ms) |
 |---|---:|---:|---:|
-| G1 | 1.057898 | 1.053221 | 4.7 |
-| G2 | 1.800175 | 1.805569 | -5.4 |
-| G3 | 2.441907 | 2.446661 | -4.8 |
-| G4 | 3.141025 | 3.149960 | -8.9 |
-| G5 | 3.773000 | 3.755134 | 17.9 |
-| G6 | 4.495227 | 4.435049 | 60.2 |
-| G7 | 5.094193 | 4.985884 | 108.3 |
+| G1 | 1.057898 | 0.968198 | 89.7 |
+| G2 | 1.800175 | 1.611605 | 188.6 |
+| G3 | 2.441907 | 2.173689 | 268.2 |
+| G4 | 3.141025 | 2.815525 | 325.5 |
+| G5 | 3.773000 | 3.335419 | 437.6 |
+| G6 | 4.495227 | 3.988102 | 507.1 |
+| G7 | 5.094193 | 4.497682 | 596.5 |
 
-PPO took 100 × (5.094193 / 4.985884 − 1) = **2.17%** longer. This gives a lower bound on the possible relative improvement measured against the true minimum time. The replay has 4.77 mm of remaining clearance beyond the inflated geometry versus 11.41 mm for PPO. This single fixed-start result gives no robustness estimate. The [archive](../artifacts/nominal.npz) holds commands in newtons and states in simulator units for both laps, with the PPO arrays prefixed by `ppo_`. Times and solver status are in [nominal.json](../artifacts/nominal.json).
+PPO took 100 × (5.094193 / 4.497682 − 1) = **13.26%** longer. This gives a lower bound on PPO's relative gap to the true minimum time. The replay has 5.35 mm of remaining clearance beyond the inflated geometry versus 11.41 mm for PPO. This single fixed-start result gives no robustness estimate. The [archive](../artifacts/nominal.npz) holds commands in newtons and states in simulator units for both laps, with the PPO arrays prefixed by `ppo_`. Times and solver status are in [nominal.json](../artifacts/nominal.json).
 
 ## Shared simulator
 
@@ -95,4 +105,4 @@ python -m motor_ppo.three_policy_watch --run outputs/ppo_robustness
 
 Open [performance progress](http://127.0.0.1:8767/), [robustness progress](http://127.0.0.1:8768/robustness.html) or the [matched replay](http://127.0.0.1:8768/three_policy.html). The exporter periodically reevaluates selected and latest validated policies with deterministic commands. Its 100 cases per column are independent of the number of training worlds. The dashboard reports validation completion, timing, checkpoint eligibility, confirmation and failure counts.
 
-For an interrupted performance run, use `python -m motor_ppo.train --resume outputs/ppo_after_imitation --no-animation`. For robustness, `python -m motor_ppo.robust_train --retune` restores network, optimizer, RNG and counters, starts fresh episode states and reevaluates candidates. Use one writer per run directory. The bundled compact checkpoints contain parameters for inference and initialization. Full resumable training state lives in local outputs.
+For an interrupted performance run, use `python -m motor_ppo.train --resume outputs/ppo_after_imitation --no-animation`. For interrupted robustness training with an unchanged plan, use `python -m motor_ppo.robust_train --resume`. This restores the optimizer, network, random key, counters, observations and simulator states and keeps the selected score at the same noise level. For changed settings, `python -m motor_ppo.robust_train --retune` starts fresh episode states and reevaluates candidates. Use one writer per run directory. The bundled compact checkpoints contain parameters for inference and initialization. Full resumable training state lives in local outputs.

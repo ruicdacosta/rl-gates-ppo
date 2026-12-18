@@ -25,13 +25,17 @@ def atomic_bytes(path, contents):
     path = Path(path)
     temporary = path.with_suffix(path.suffix+".tmp")
     temporary.write_bytes(contents)
-    for attempt in range(20):
+    # Windows readers can hold the dashboard metrics file across a refresh.
+    deadline = time.monotonic() + 30
+    delay = .025
+    while True:
         try:
             temporary.replace(path)
             return
         except PermissionError:
-            if attempt == 19: raise
-            time.sleep(.025)
+            if time.monotonic() >= deadline: raise
+            time.sleep(delay)
+            delay = min(.5, delay*2)
 
 
 def write_json(path, value):

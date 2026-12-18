@@ -50,7 +50,10 @@ def main(argv=None):
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--config',type=Path,default=Path('config/ppo_robustness.yaml'))
     parser.add_argument('--retune',action='store_true',help='Continue latest network and optimizer with changed ranges; reset worlds and validation history')
+    parser.add_argument('--resume',action='store_true',help='Restore interrupted training with the same plan and worlds')
     args=parser.parse_args(argv)
+    if args.resume and args.retune:
+        parser.error('Choose either --resume or --retune')
     plan=yaml.safe_load(args.config.read_text())
     adaptive=plan.get('adaptive_curriculum')
     if adaptive and (plan['evaluation_episodes']!=100 or not 0<plan['minimum_validation_success']<=1.):
@@ -61,8 +64,10 @@ def main(argv=None):
             raise ValueError('Stage boundaries must increase and end at the update budget')
     source=Path(plan['source_run']); output=Path(plan['output'])
     output.mkdir(exist_ok=True,parents=True)
-    continuation=serialization.msgpack_restore((output/'latest.msgpack').read_bytes()) if args.retune else None
-    if (output/'latest.msgpack').exists() and not args.retune:
+    if args.resume and json.loads((output/'robustness_plan.json').read_text())!=plan:
+        raise ValueError('Resume requires the unchanged training plan')
+    continuation=serialization.msgpack_restore((output/'latest.msgpack').read_bytes()) if args.retune or args.resume else None
+    if (output/'latest.msgpack').exists() and continuation is None:
         raise RuntimeError('Existing robustness training found; refusing to overwrite it')
     run=dict(status='waiting',pid=os.getpid(),update=0,planned_updates=plan['updates'],
              source_run=str(source),num_envs=plan.get('num_envs',128),phase='robustness',steps=0,
@@ -131,7 +136,7 @@ def main(argv=None):
         best_score=None; best_rollout=None;pending_level=None;curriculum_complete=False
         if continuation is not None and (output/'best.json').exists():
             saved_best=json.loads((output/'best.json').read_text())
-            if saved_best.get('noise_multiplier')==level and previous_envs!=settings['num_envs']:
+            if saved_best.get('noise_multiplier')==level and (args.resume or previous_envs!=settings['num_envs']):
                 best_score=selection_score(saved_best['nominal_report'],saved_best['report'],plan['minimum_validation_success'])
         key=jax.random.PRNGKey(settings['seed']+1) if continuation is None else jnp.asarray(continuation['key'])
         state=obs=None
@@ -197,15 +202,21 @@ def main(argv=None):
             run['baselines']=baseline_reports
         refresh_baselines()
         initial=validate(start_update)
-        records.append(dict(update=start_update,**initial));write_json(output/'metrics.json',records)
+        if not args.resume or not records or records[-1]['update']!=start_update:
+            records.append(dict(update=start_update,**initial));write_json(output/'metrics.json',records)
         iteration=start_update
         stages=[dict(until=plan['updates'],strength=1.)] if adaptive else plan['stages']
         for stage in stages:
             if iteration>=stage['until']:continue
             env=RobustEnvironment(settings,config,strength=stage['strength'],nominal_fraction=plan['nominal_fraction'])
             update_fn=build_update(env,settings)
-            key,reset_key=jax.random.split(key)
+            reset_key=jax.random.PRNGKey(0)
+            if not args.resume or iteration!=start_update:
+                key,reset_key=jax.random.split(key)
             state=env.reset(reset_key,settings['num_envs']);obs=env.observe(state)
+            if args.resume and iteration==start_update:
+                state=jax.tree.map(jnp.asarray,serialization.from_state_dict(state,continuation['state']))
+                obs=jnp.asarray(continuation['obs'])
             while iteration<stage['until'] and not curriculum_complete:
                 if pending_level is not None:
                     level=pending_level;pending_level=None;level_start=iteration

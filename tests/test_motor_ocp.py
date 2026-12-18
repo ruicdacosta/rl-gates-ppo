@@ -7,7 +7,22 @@ import pytest
 jax = pytest.importorskip("jax")
 pytest.importorskip("casadi")
 import jax.numpy as jnp
-from motor_ppo.optimal_control import nominal, rollout, scaled, transition
+from motor_ppo.optimal_control import nominal, rollout, scaled, transition, retime
+
+
+def test_compressed_guess_preserves_start_and_control_grid():
+    root = Path(__file__).resolve().parents[1]/"artifacts"
+    with np.load(root/"nominal.npz") as data:
+        states, commands = data["ppo_states"], data["ppo_commands"]
+    times = np.asarray(json.loads((root/"nominal.json").read_text())["ppo"]["gate_s"])
+    for ratio in (1., .94, .90):
+        x, u, t = retime(states, commands, times, ratio)
+        assert len(u) == round(ratio*len(commands)) == len(x)-1
+        np.testing.assert_array_equal(x[0], states[0])
+        np.testing.assert_allclose(x[-1, :3], states[-1, :3])
+        np.testing.assert_allclose(np.linalg.norm(x[:, 6:10], axis=1), 1.)
+        np.testing.assert_allclose(t, times*len(u)/len(commands))
+        assert not np.shares_memory(u, commands)
 
 
 def test_substeps_with_mixed_motor_transients():

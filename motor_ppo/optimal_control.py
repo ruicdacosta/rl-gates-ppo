@@ -222,10 +222,25 @@ def validate(replay, step, states, inputs, x, a, baseline):
     raise RuntimeError("No verified improvement over the PPO seed")
 
 
+def retime(states, inputs, gates, ratio):
+    """Resample the initial guess only. The plant still advances at 100 Hz."""
+    n = len(inputs)
+    m = round(n*ratio)
+    def sample(data, grid):
+        return np.column_stack([np.interp(grid, np.arange(len(data)), col) for col in data.T])
+    guess = sample(states, np.linspace(0, n, m+1))
+    guess[:, 3:6] *= n/m
+    guess[:, 10:13] *= n/m
+    guess[:, 6:10] /= np.linalg.norm(guess[:, 6:10], axis=1, keepdims=True)
+    guess[0] = states[0]
+    return guess, sample(inputs, np.arange(m)*n/m), np.asarray(gates)*m/n
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--tail", type=int, default=0, help="Optimize last N holds only (0 for all)")
     parser.add_argument("--iterations", type=int, default=40)
+    parser.add_argument("--ratio", type=float, default=1., help="Duration of initial guess relative to PPO")
     parser.add_argument("--output", type=Path, default=Path("outputs/ocp"))
     args = parser.parse_args()
     env, replay = nominal()
@@ -236,13 +251,18 @@ def main():
         parser.error("Tail must include the final crossing")
     step = transition(env)
     errors = check_model(env, step, states, inputs)
-    x, a, status = solve(env, step, states, inputs, baseline["gate_s"], args.tail, args.iterations)
-    report, trace, used, weight = validate(replay, step, states, inputs, x, a, baseline)
+    if not .75 <= args.ratio <= 1 or (args.ratio != 1 and args.tail):
+        parser.error("Use a full lap for compression and a ratio between .75 and 1.")
+    guess, controls, times = retime(states, inputs, baseline["gate_s"], args.ratio)
+    x, a, status = solve(env, step, guess, controls, times, args.tail, args.iterations)
+    args.output.mkdir(exist_ok=True, parents=True)
+    np.savez_compressed(args.output/"iterate.npz", x=x, a=a, status=status)
+    report, trace, used, weight = validate(replay, step, guess, controls, x, a, baseline)
     old, new = baseline["gate_s"][-1], report["gate_s"][-1]
     summary = dict(ppo=baseline, replay=report, solver_status=status, iterations_limit=args.iterations,
                    optimized_holds=a.shape[1], reconstruction_weight=weight,
                    hold_errors_scaled=errors, gain_s=old-new, ppo_excess_percent=100*(old/new-1))
-    args.output.mkdir(exist_ok=True, parents=True)
+    summary["initial_ratio"] = args.ratio
     np.savez_compressed(args.output/"nominal.npz", commands=used, states=trace,
                         ppo_commands=inputs, ppo_states=states)
     (args.output/"nominal.json").write_text(json.dumps(summary, indent=2)+"\n")
