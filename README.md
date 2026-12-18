@@ -4,7 +4,7 @@
 
 The [new 32-input policy](motor_il/README.md#rpm-aware-imitation) completed **100/100 held-out launches** in **4.0827 s** on average. Its exact hover-start lap took 4.0705 s. The [four-flight replay](artifacts/four.html) starts with this policy. Switch the second flight to TVLQR to compare directly with its teacher. The two PPO tracks are the earlier frozen controllers. See the [selection and test results](artifacts/rpm_imitation.json).
 
-How much lap speed does a neural controller give up to finish more races when the drone model is slightly wrong? This repository compares three controllers on the corrected CrazyRun course. It also includes the offline trajectory planner and the feedback controller that generated the demonstrations.
+How much lap speed does a neural controller give up to finish more races when the drone model is slightly wrong? This repository compares controllers on the corrected CrazyRun course. It also includes the offline trajectory planner and the feedback controller that generated the demonstrations.
 
 ## Fixed-start motor-level time comparison
 
@@ -18,7 +18,7 @@ From hover at the official start, performance PPO took **5.094193 s**. The earli
 
 ![Speed throughout the lap and time saved on each leg relative to performance PPO](artifacts/free_time.png)
 
-## Reproduced results
+## Earlier three-controller benchmark
 
 The table uses **100 matched simulation cases per condition** at validation seed 3026. All three policies see the same starts within each condition. The randomized cases also share parameter draws and measurement noise. Each network uses its mean action without PPO exploration noise.
 
@@ -100,11 +100,42 @@ Run `.\.venv-rl\Scripts\python.exe -m motor_il.midflight_audit` for the paired i
 
 The impulse changes horizontal velocity perpendicular to travel by 0.10 or 0.20 m/s at a control boundary 10–35 ticks after the first sample following the selected gate. No immediate telemetry update reveals it. Success requires finishing the lap under the original constraints. In [the output](outputs/rpm_audit/midflight/results.json), skipped flights never reached the push. Paired losses count unperturbed successes that failed with a push, and paired gains count the reverse. Trials reuse starts across legs, so avoid treating pooled outcomes as independent. This experiment covers isolated impulses only.
 
+### Training with disturbances
+
+The [disturbance experiment](motor_il/disturbance_train.py) starts from the frozen 32-input RPM imitation network. The original weights, TVLQR gains and speed PPO run remain separate. From the repository root with the RL environment installed, use the commands below. To evaluate the published weights directly, run only the loop and the mixed audit. Training writes new candidate weights to `artifacts/disturbance_imitation.msgpack` and `artifacts/disturbance_ppo.msgpack`. Back up those two files before retraining if you want to keep the published candidates.
+
+```powershell
+.\.venv-rl\Scripts\python.exe -m motor_il.disturbance_train
+foreach ($controller in 'tvlqr','original','imitation','ppo') {
+    .\.venv-rl\Scripts\python.exe -m motor_il.midflight_audit --controller $controller --holdout
+}
+.\.venv-rl\Scripts\python.exe -m motor_il.mixed_audit
+.\.venv-rl\Scripts\python.exe -m motor_il.disturbance_report
+```
+
+1. **Generate demonstrations.** TVLQR tracks the selected intermediate reference with soft gains, using a trajectory clock and the same delayed state predictor and 1% reserve as the actor. Across 1,024 launches, 952 completed the lap, including 527 with at least one disturbance. Only successful trajectories supplied targets. Of 393,176 state-action examples, 28,186 were within 30 ticks of a disturbance, including the event tick. This selection favors recoveries the expert can already perform.
+2. **Fine-tune imitation.** Each minibatch pairs 128 recovery examples labeled by TVLQR with 384 routine examples labeled by the original network. This preserves routine commands while learning corrections. The learning rate is 1e-7. The earlier unanchored experiment at 1e-5 dropped from 47/48 to 10/48 on unpushed validation after 100 updates and was discarded. Both the sampling rule and learning rate changed, so the experiment cannot isolate their individual effects.
+3. **Run parallel PPO.** Start a fresh optimizer from the selected new imitation parameters. Use 128 environments, 64 steps per update, two epochs and eight minibatches. The first eight updates fit the critic. The run budgets 96 updates (786,432 transitions). Event strength starts at 50% and can increase by 25 percentage points every 24 updates if validation reaches 47/48 unpushed and 54/72 small-push laps. The multiplier applies to disturbances only. The physical limits and reward stay fixed.
+4. **Select candidates.** A fixed validation batch uses 48 unpushed launches and 72 launches per lateral impulse magnitude. Rank trained checkpoints within each stage by meeting 47/48 on unpushed launches, total completions, unpushed completions, then mean successful lap time. These candidates are experimental even if they lose to their predecessors. Evaluation uses the deterministic actor without TVLQR assistance.
+
+The [episode generator](motor_il/disturbances.py) samples 20% nominal, 20% randomized without pushes, 30% single event, 15% multiple events, and 15% multiple events plus randomization. Randomized episodes use the mild physics and sensor ranges in `config/ppo_robustness.yaml` and a 50% chance of one tick of delay. Other episodes have nominal physics and perturbed starts. Multiple events are scheduled on two or three distinct legs. G2–G3 and G3–G4 each have triple sampling weight. A flight can terminate before an event fires.
+
+| Event | Probability per event | Full magnitude |
+|---|---:|---|
+| Horizontal impulse perpendicular to current velocity | 55% | 0.05–0.20 m/s |
+| Vertical impulse | 15% | 0.05–0.15 m/s |
+| Angular velocity impulse about one body axis | 15% | 0.10–0.40 rad/s |
+| Lateral acceleration in 10 ms increments | 15% | 0.5–2 m/s² for 50–200 ms, ending on gate change if earlier |
+
+Signs are equiprobable. Both holdouts use mild randomization and 10 ms delay. The single horizontal push test excludes launches that ended before the push. The separate [mixed test](motor_il/mixed_audit.py) assigns 200 flights per case and counts early failures in the denominator. The four single-event groups sample legs uniformly. The multiple-event group uses the training leg weights and full disturbance strength. The reports include how many launches experienced at least one event and how many experienced two or more.
+
+All results are simulated. The [report builder](motor_il/disturbance_report.py) checks checkpoint hashes against both evaluations before packaging the results. See `outputs/disturbance` for local training metrics, `outputs/rpm_audit/midflight/holdout` for lateral tests and `outputs/rpm_audit/mixed` for the additional test cases.
+
 ## Verification
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -q tests/test_framework.py tests/test_multistart.py tests/test_splines.py
-.\.venv-rl\Scripts\python.exe -m pytest -q tests/test_motor_il.py tests/test_motor_ppo.py tests/test_robustness.py tests/test_curriculum.py
+.\.venv-rl\Scripts\python.exe -m pytest -q tests/test_motor_il.py tests/test_motor_ppo.py tests/test_robustness.py tests/test_disturbance.py tests/test_curriculum.py
 ```
 
 The suites exercise trajectory continuity, numerical validation, worker failures, motor dynamics, gate direction, finish clearance, imitation replay, PPO updates and randomization. The simulation omits drag and rotor gyroscopic inertia. Added latency is opt-in. The randomization ranges are experimental and have not been identified from hardware.
