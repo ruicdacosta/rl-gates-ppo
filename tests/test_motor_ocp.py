@@ -5,9 +5,42 @@ import json
 import pytest
 
 jax = pytest.importorskip("jax")
-pytest.importorskip("casadi")
+ca = pytest.importorskip("casadi")
 import jax.numpy as jnp
 from motor_ppo.optimal_control import nominal, rollout, scaled, transition, retime
+from motor_ppo.free_time import event, problem
+
+
+def test_event_interpolation_across_control_boundaries():
+    time = ca.MX.sym("time")
+    points = ca.MX(ca.DM(np.arange(25)[None, :]**2))
+    point, velocity = event(points, time, .001)
+    sample = ca.Function("sample", [time], [point, velocity, ca.jacobian(point, time)])
+    for k in (0, 9, 10, 22):
+        p, v, gradient = sample((k+.25)*.001)
+        assert float(p) == pytest.approx(k*k+.25*(2*k+1))
+        assert float(v) == pytest.approx((2*k+1)*1000)
+        assert float(gradient) == pytest.approx(float(v))
+
+
+def test_time_only_objective_and_free_events():
+    env, _ = nominal()
+    root = Path(__file__).resolve().parents[1]/"artifacts"
+    with np.load(root/"nominal.npz") as data:
+        states, commands = data["states"], data["commands"]
+    times = np.asarray(json.loads((root/"nominal.json").read_text())["replay"]["gate_s"])
+    op, x, a, t = problem(env, transition(env), states, commands, times)
+    assert not ca.depends_on(op.f, x) and not ca.depends_on(op.f, a)
+    objective = ca.Function("objective", [t], [op.f])
+    assert float(objective(times)) == times[-1]
+    assert float(objective(times*.91)) == pytest.approx(times[-1]*.91)
+    # Changing the initial gate times cannot change any constraint.
+    other, *_ = problem(env, transition(env), states, commands, times*.91)
+    values = op.debug.value(op.x, op.initial())
+    def constraints(model):
+        return ca.Function("constraints", [model.x], [model.g, model.lbg, model.ubg])(values)
+    for first, second in zip(constraints(op), constraints(other)):
+        np.testing.assert_allclose(first, second)
 
 
 def test_compressed_guess_preserves_start_and_control_grid():
@@ -54,3 +87,18 @@ def test_saved_laps_in_original_simulator():
             result, _, _ = rollout(replay, data[key])
             assert result["success"] and result["flags"] == 0
             np.testing.assert_allclose(result["gate_s"], expected[name]["gate_s"], atol=.001)
+
+
+def test_free_time_archive():
+    _, replay = nominal()
+    root = Path(__file__).resolve().parents[1]/"artifacts"
+    summary = json.loads((root/"free_time.json").read_text())
+    with np.load(root/"free_time.npz") as data:
+        result, trace, _ = rollout(replay, data["commands"])
+        assert len(trace) == len(data["states"])
+    assert result["success"] and result["flags"] == 0
+    assert result["gate_s"][-1] < summary["seed"]["gate_s"][-1]
+    np.testing.assert_allclose(result["gate_s"], summary["best"]["gate_s"], atol=.001)
+    verified = [trial["replay"]["gate_s"][-1] for trial in summary["trials"]
+                if trial["replay"]["success"]]
+    assert min(verified) == summary["best"]["gate_s"][-1]

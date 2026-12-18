@@ -129,8 +129,7 @@ def corridors(op, p, reference, env):
     op.subject_to(p[2, :] >= env.radius+.004)
 
 
-def solve(env, step, states, inputs, gates, tail, iterations):
-    start = max(0, len(inputs)-tail) if tail else 0
+def shooting(env, step, states, inputs, start):
     n = len(inputs)-start
     ref = scaled(states[start:])
     seed = np.sqrt(inputs[start:].T.astype(float)/env.fmax)
@@ -151,6 +150,13 @@ def solve(env, step, states, inputs, gates, tail, iterations):
     op.subject_to(ca.vec(x[10:13, :]/rates)**2 <= 1)
     op.subject_to(1-2*ca.sum1(x[6:8, :]**2) >= np.cos(np.deg2rad(env.o["tilt_limit_deg"]))+.003)
     op.subject_to(ca.sum1(x[3:6, :]**2) <= (env.o["velocity_limit"]-.012)**2)
+    return op, x, a, positions, ref, seed
+
+
+def solve(env, step, states, inputs, gates, tail, iterations):
+    start = max(0, len(inputs)-tail) if tail else 0
+    n = len(inputs)-start
+    op, x, a, positions, ref, seed = shooting(env, step, states, inputs, start)
     corridors(op, x[:3, :], ref[:3].T, env)
 
     for i, t in enumerate(gates):

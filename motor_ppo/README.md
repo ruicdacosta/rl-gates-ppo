@@ -2,6 +2,30 @@
 
 ## Fixed-start motor optimization
 
+### Free crossing times and a variable command count
+
+The fastest [saved motor sequence](../artifacts/free_time.npz) crossed G7 in **3.887563 s** and cleared the frame at 3.93 s. Performance PPO took **5.094193 s**. The largest saving was 362 ms from hover to G1. The minimum clearance beyond the inflated geometry fell from 11.41 mm for PPO to 3.06 mm. See the [trial log](../artifacts/free_time.json).
+
+| Commands available | Verified lap (s) | Commands used through clearance |
+|---:|---:|---:|
+| 443 | 4.220203 | 427 |
+| 415 | 4.016491 | 407 |
+| 395 | 3.887563 | 393 |
+| 389 | Delivered thrust violation | — |
+| 391 | Delivered thrust violation | — |
+
+All five runs reached the iteration limit. To reproduce the five trials, run the default command below, then `python -m motor_ppo.free_time --resume --stride 4 --trials 2` for the two shorter horizons. Use `python -m pytest -q tests/test_motor_ocp.py` to replay the archived commands independently.
+
+Run `python -m motor_ppo.free_time` in the RL environment. This loads the previous 4.497682 s command sequence from [nominal.npz](../artifacts/nominal.npz), replays it and the frozen performance PPO tape, then runs the [free-time search](free_time.py). It saves the best replay in `outputs/free_time/best.npz` and every trial's status and crossing times in `outputs/free_time/summary.json`.
+
+The only objective is the time of the seventh crossing. All seven times are decision variables in seconds. They must be ordered. At each event the interpolated position must lie on the plane inside the opening, with positive normal velocity. The event uses the surrounding pair of 1 ms positions, even when the event moves across a 10 ms control boundary. The last gate requires forward exit and frame clearance. The seed affects the starting values only. There are no reference costs, gate-specific timing windows or obstacle half-spaces from the previous route.
+
+The command count is an integer because the motors receive new demands every 10 ms. The outer search starts 12 commands below the previous replay length. After a successful improvement, the next trial removes 12 commands from the length actually used through clearance. After a failed attempt it halves the decrement. Change `--stride`, `--trials` and `--iterations` to adjust this local search. The default budget is three trials of 55 IPOPT iterations each. A failed trial cannot prove that a shorter flight is impossible.
+
+The inner multiple-shooting problem retains conservative margins at 10 ms nodes for speed, attitude, body rates and thrust. It checks distances to all oriented boxes and the ground with 4 mm of extra clearance at these nodes. The offline regulator reconstructs a fixed motor sequence. The independent PPO simulator checks the actual flight every millisecond, including all crossings and the forward exit, without feedback. Clearance between nodes can be smaller than the solver margin. The reported time comes from this replay. A feasible result bounds the minimum time from above. It gives no guarantee of global optimality or performance under randomization.
+
+### Earlier regularized search used for initialization
+
 Run these commands from the repository root in the RL environment. The first checks the saved commands against the simulator. The second runs a fresh search in `outputs/ocp`.
 
 ```sh

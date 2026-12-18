@@ -4,7 +4,9 @@ How much lap speed does a neural controller give up to finish more races when th
 
 ## Fixed-start motor-level time comparison
 
-From hover at the official start, performance PPO took **5.094193 s**. An offline search over four motor commands per control interval produced a **4.497682 s** lap in the same simulator. Both cleared the finish frame. PPO took 13.26% longer than this feasible reference. The global optimum is unknown. See the [method and replay instructions](motor_ppo/README.md#fixed-start-motor-optimization) and [crossing times](artifacts/nominal.json).
+From hover at the official start, performance PPO took **5.094193 s**. The earlier regularized search produced a **4.497682 s** lap. With free gate times and a variable number of motor commands, the fastest verified flight took **3.887563 s**. All three cleared the finish frame in the same simulator. PPO took 31.04% longer than this feasible reference. The global optimum is unknown. See the [method and replay instructions](motor_ppo/README.md#fixed-start-motor-optimization) and [crossing times](artifacts/free_time.json).
+
+![Speed throughout the lap and time saved on each leg relative to performance PPO](artifacts/free_time.png)
 
 ## Reproduced results
 
