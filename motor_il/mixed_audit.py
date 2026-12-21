@@ -61,12 +61,17 @@ def build_run(env, apply, batch=250):
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument("--wait-ppo",action="store_true",help="Wait for the final PPO selection before loading its weights")
-    args=parser.parse_args()
+    parser.add_argument("--trained",action="store_true",help="Use local candidates in outputs/disturbance")
+    args = parser.parse_args()
+    if args.wait_ppo and not args.trained:
+        parser.error("--wait-ppo requires --trained")
     settings,config=setup()
     actor=initialize(settings,jax.random.PRNGKey(0))
     neural=build_run(DisturbedEnvironment(settings,config,nominal_fraction=0.),actor.apply_fn)
     expert=build_run(Demonstrator(settings,config,nominal_fraction=0.),None)
     out=Path("outputs/rpm_audit/mixed")
+    if args.trained:
+        out=out/"trained"
     out.mkdir(exist_ok=True,parents=True)
     seeds=[912411,912412,912413,912414]
     for label,path in (("tvlqr",Path("artifacts/tvlqr.npz")),("original",Path("artifacts/rpm_imitation.msgpack")),
@@ -79,6 +84,8 @@ def main():
                 time.sleep(5)
             else:
                 raise TimeoutError("PPO validation has not completed")
+        if label in ("imitation","ppo") and not args.trained:
+            path=Path("artifacts")/path.name
         weights=path.read_bytes()
         if label=="tvlqr":
             params,run=load_expert(),expert

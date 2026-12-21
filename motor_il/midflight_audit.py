@@ -81,6 +81,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--controller", choices=["tvlqr","original","imitation","ppo"], default="original")
     parser.add_argument("--holdout", action="store_true")
+    parser.add_argument("--trained",action="store_true",help="Use local candidates in outputs/disturbance")
     args = parser.parse_args()
     settings, config = load_settings("config/ppo_after_imitation.yaml")
     ranges = yaml.safe_load(Path("config/ppo_robustness.yaml").read_text())["randomization"]
@@ -95,8 +96,9 @@ def main():
     else:
         env = ReserveEnvironment(settings, config, strength=1., nominal_fraction=0.)
         actor = initialize(settings, jax.random.PRNGKey(0))
+        folder = "outputs/disturbance" if args.trained else "artifacts"
         path = ("artifacts/rpm_imitation.msgpack" if args.controller=="original" else
-                f"artifacts/disturbance_{args.controller}.msgpack")
+                f"{folder}/disturbance_{args.controller}.msgpack")
         weights = Path(path).read_bytes()
         raw = serialization.msgpack_restore(weights)
         params = serialization.from_state_dict(actor.params, raw["train"]["params"])
@@ -106,6 +108,8 @@ def main():
     key = jax.random.PRNGKey(seed)
     base = jax.device_get(run(params,key,1,0.))
     out = Path("outputs/rpm_audit/midflight")
+    if args.trained:
+        out = out / "trained"
     if args.holdout:
         out = out / "holdout"
     if args.controller != "original" or args.holdout:

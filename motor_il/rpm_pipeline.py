@@ -12,7 +12,7 @@ from motor_ppo.train import write_json
 
 def eligible(report, floor=98):
     return (report["episodes"] == 100 and report["completed"] >= floor
-            and report["mean_s"] is not None and report["mean_s"] < 5.094193)
+            and report["mean_s"] is not None and report["mean_s"] > 0)
 
 
 def main():

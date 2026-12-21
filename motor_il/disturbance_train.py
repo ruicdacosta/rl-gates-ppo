@@ -17,8 +17,8 @@ from motor_ppo.train import atomic_bytes, write_json
 
 
 ROOT = Path("outputs/disturbance")
-IL = Path("artifacts/disturbance_imitation.msgpack")
-PPO = Path("artifacts/disturbance_ppo.msgpack")
+IL = ROOT/"disturbance_imitation.msgpack"
+PPO = ROOT/"disturbance_ppo.msgpack"
 
 
 class Demonstrator(DisturbedEnvironment):

@@ -118,22 +118,19 @@ def main():
     parser.add_argument("--updates", type=int, default=16000)
     parser.add_argument("--bc", type=int, default=4000)
     parser.add_argument("--interval", type=int, default=500)
-    parser.add_argument("--smooth", action="store_true")
     parser.add_argument("--protect", action="store_true")
     args = parser.parse_args()
     if args.interval<=0 or args.interval%100 or args.bc%args.interval or args.updates%args.interval or not 0<args.bc<args.updates:
         parser.error("Use positive multiples of the evaluation interval and intervals divisible by 100")
-    if args.smooth:
-        ROOT = Path("outputs/rpm_smooth")
     source = ROOT
     if args.protect:
         ROOT = ROOT.with_name(ROOT.name+"_protected")
         ROOT.mkdir(exist_ok=True,parents=True)
     if (ROOT/"best.msgpack").exists():
         raise FileExistsError("Training output already exists")
-    env, physical, expert = setup(args.smooth,args.protect)
+    env, physical, expert = setup(protect=args.protect)
     settings = dict(env.settings, phase="imitation", updates=args.updates, learning_rate=.001,
-                    output=str(ROOT), reference_checkpoint="outputs/tvlqr/smooth.npz" if args.smooth else "artifacts/tvlqr.npz")
+                    output=str(ROOT), reference_checkpoint="artifacts/tvlqr.npz")
     (ROOT/"configuration.yaml").write_text(yaml.safe_dump(dict(ppo=settings,model=env.config)))
     train = initialize(settings, jax.random.PRNGKey(settings["seed"]))
     schedule = optax.cosine_decay_schedule(.001, args.updates, alpha=.03)

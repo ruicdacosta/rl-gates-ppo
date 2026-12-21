@@ -116,6 +116,6 @@ def test_robust_ppo_update_is_finite():
     state=env.reset(jax.random.PRNGKey(5),4)
     train=initialize(settings,jax.random.PRNGKey(6))
     train,state,obs,key,report=build_update(env,settings)(train,state,env.observe(state),jax.random.PRNGKey(7),jnp.array(31))
-    assert obs.shape==(4,28)
+    assert obs.shape==(4,32)
     assert all(np.isfinite(v).all() for v in jax.tree.leaves(train.params))
     assert all(np.isfinite(v).all() for v in report.values())

@@ -1,7 +1,15 @@
-casadi==3.7.2
-numpy==1.26.4
-matplotlib==3.9.4
-PyYAML==6.0.2
-Pillow==11.3.0
-trimesh==4.12.2
-pytest==8.4.2
+# Motor simulation, optimization, learning and tests (Python 3.12)
+crazyflow==0.4.0
+casadi==3.8.2
+jax==0.12.1
+jaxlib==0.12.1
+flax==0.12.12
+optax==0.2.9
+matplotlib==3.11.2
+PyYAML==6.0.5
+Pillow==13.0.0
+tensorboard==2.22.0
+pytest==9.2.0
+numpy==2.5.5
+scipy==1.18.1
+trimesh==5.2.5

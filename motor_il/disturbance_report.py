@@ -15,12 +15,18 @@ def read(path):
 
 def main():
     training = Path("outputs/disturbance")
-    data = {k:read(training/(k+".json")) for k in ("examples","imitation","ppo")}
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--trained",action="store_true",help="Report local candidates")
+    args = parser.parse_args()
+    data = {k:read(training/(k+".json")) for k in ("examples","imitation","ppo")} if args.trained else {}
+    subset = "trained" if args.trained else ""
     runs = {}
     for controller, checkpoint in CHECKPOINTS.items():
-        digest = hashlib.sha256((Path("artifacts")/checkpoint).read_bytes()).hexdigest()
-        lateral = read(ROOT/"midflight"/"holdout"/controller/"results.json")
-        mixed = read(ROOT/"mixed"/(controller+".json"))
+        folder = training if args.trained and controller in ("imitation","ppo") else Path("artifacts")
+        digest = hashlib.sha256((folder/checkpoint).read_bytes()).hexdigest()
+        lateral = read(ROOT/"midflight"/subset/"holdout"/controller/"results.json")
+        mixed = read(ROOT/"mixed"/subset/(controller+".json"))
         if digest != lateral["sha256"] or digest != mixed["sha256"]:
             raise ValueError(f"Stale report for {controller}")
         if lateral["seed"] != 912371 or mixed["seeds"] != list(range(912411,912415)):
@@ -35,7 +41,7 @@ def main():
         print("mixed", [r["completed"] for r in mixed["cases"].values()])
         runs[controller] = dict(lateral=lateral,mixed=mixed)
     data["holdout"] = runs
-    Path("artifacts/disturbance_results.json").write_text(json.dumps(data,indent=2,allow_nan=False)+"\n")
+    (ROOT/("trained_results.json" if args.trained else "results.json")).write_text(json.dumps(data,indent=2,allow_nan=False)+"\n")
 
 
 if __name__=="__main__":

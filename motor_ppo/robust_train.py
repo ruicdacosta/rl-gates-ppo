@@ -186,8 +186,7 @@ def main(argv=None):
                         evaluation_seed=plan['evaluation_seed'],evaluation_episodes=plan['evaluation_episodes'],
                         representative_episode=0,learner_checkpoint_update=iteration,
                         learner_checkpoint_sha256=hashlib.sha256(checkpoint).hexdigest(),
-                        baseline_label='Frozen performance PPO',learner_label='Robustness PPO',selection=choice,
-                        controls_url='http://127.0.0.1:8766/quintic_motor_controls.csv')
+                        baseline_label='Frozen performance PPO',learner_label='Robustness PPO',selection=choice)
         def refresh_baselines():
             nonlocal baseline_roll
             status('evaluating_baselines')

@@ -1,12 +1,14 @@
 task: race
 phase: speed
 reward_objective: lap_time
-reference_checkpoint: outputs/motor_imitation/best.msgpack
+reference_checkpoint: outputs/rpm_il_protected/best.msgpack
+observe_rpm: true
+actor_width: 128
 actor_only_warm_start: true
 log_std_shift: 0.0
 freeze_log_std: true
 potential_shaping: true
-potential_reference_lap_s: 5.198094725608826
+potential_reference_lap_s: 4.082846641540527
 value_clip_epsilon: null
 critic_warmup_updates: 30
 num_envs: 128

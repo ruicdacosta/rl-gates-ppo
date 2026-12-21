@@ -22,10 +22,10 @@ def nominal():
     settings, config = load_settings("config/ppo_after_imitation.yaml")
     settings.update(reset_velocity_std=0., reset_attitude_std_rad=0.,
                     race_random_start_probability=0., terminate_on_missed_gate=False)
-    return MotorEnvironment(settings, config), PhysicalReplay(settings, config)
+    return MotorEnvironment(dict(settings, observe_rpm=True, actor_width=128, protect_motor_transient=True), config), PhysicalReplay(settings, config)
 
 
-def rollout(env, commands=None, *, checkpoint="artifacts/performance.msgpack"):
+def rollout(env, commands=None, *, checkpoint="artifacts/rpm_imitation.msgpack"):
     key = jax.random.PRNGKey(2026)
     state = env.reset(key, 1)
     if commands is None:
@@ -250,7 +250,8 @@ def main():
     parser.add_argument("--output", type=Path, default=Path("outputs/ocp"))
     args = parser.parse_args()
     env, replay = nominal()
-    baseline, states, inputs = rollout(env)
+    with np.load("artifacts/nominal.npz") as seed:
+        baseline, states, inputs = rollout(replay, seed["ppo_commands"])
     if not baseline["success"]:
         raise RuntimeError("Nominal seed failed")
     if args.tail < 0 or (args.tail and (len(inputs)-args.tail)*env.dt >= baseline["gate_s"][-1]):

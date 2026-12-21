@@ -1,63 +1,7 @@
-methods: [bezier3, bezier5, bspline3, bspline5, minsnap7]
+# Shared race constraints in SI units except tilt (degrees).
 safety_margin: 0.020
-velocity_limit: 3.0  # null disables the speed constraint.
+velocity_limit: 3.0
 tilt_limit_deg: 60.0  # Approved modeling assumption, not a verified controller limit.
-min_duration: 0.001  # Numerical nonsingularity bound [s].
-min_thrust: 0.001  # Attitude nonsingularity bound [N].
 min_crossing_speed: 0.01  # Directed traversal threshold [m/s].
-collision_smoothing: 0.00001  # Conservative C2 distance approximation scale [m].
-constraint_intervals: 20
-validation_dt: 0.001
-validation_max_samples: 200000  # A budget overflow is explicitly rejected, never accepted at coarser resolution.
-max_refinements: 5
-max_added_nodes_per_segment: 15
-late_refinement_mu_init: 0.00001  # Keep late near-feasible iterations near their current barrier solution.
-initial_speed: 1.0
-time_allocation_initialization: true
-initialization_min_duration: 0.05  # Seed-only conditioning bound; primary bound is min_duration.
-initialization_max_iter: 1000
-initialization_max_cpu_time: 30.0
-feasibility_initialization: true
-feasibility_max_iter: 500
-feasibility_max_cpu_time: 60.0
-validation_tolerances:
-  position: 0.00001
-  velocity: 0.0001
-  acceleration: 0.001
-  thrust: 0.00001
-  body_rate: 0.001
-  tilt_rad: 0.0001
-  collision: 0.00001
-  time: 0.00001
 post_finish_max_time: 1.0  # Validation horizon cap [s]; never included in objective.
-post_finish_constraint_intervals: 20
 post_finish_extra_clearance: 0.001
-ipopt:
-  max_iter: 1500
-  tol: 0.0000001
-  constr_viol_tol: 0.0000001
-  acceptable_tol: 0.000001
-  print_level: 0
-  linear_solver: mumps
-  hessian_approximation: exact
-  print_frequency_iter: 100
-  max_cpu_time: 300.0
-expand_symbolics: false
-plots: true
-animation: true
-animation_fps: 15
-animation_time_step: 0.08
-animation_max_frames: 600
-plot_dt: 0.01
-export_max_samples: 100000  # Bounds diagnostic sampling of pathological failed candidates.
-figure_dpi: 160
-output_directory: outputs
-degree_elevation_diagnostic: false
-multistart:
-  enabled: false
-  isolate_attempts: true
-  attempt_wall_time_limit_s: 2400.0  # Same guard for both methods; recorded as failure if exceeded.
-  failed_diagnostic_max_samples: 10000  # Failed IPOPT calls are ineligible; retain bounded diagnostics.
-  first_segment_durations_s: [3.0, 4.0, 5.0, 6.0, 8.0, 12.0]
-  offset_fraction: 0.5  # Seed offsets only; final gate bounds remain unchanged.
-  baseline_results_directory: null  # Previous results used a different start/finish gate order.

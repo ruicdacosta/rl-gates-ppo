@@ -1,4 +1,4 @@
-"""Batched JAX motor-level PPO; separate dependencies from the OC experiment."""
+"""Shared JAX motor dynamics, optimal control and PPO."""
 import os
 os.environ.setdefault("SCIPY_ARRAY_API", "1")
 os.environ.setdefault("MPLBACKEND", "Agg")

@@ -29,9 +29,7 @@ td.winner{color:#63ecd1;font-weight:700}tfoot{font-weight:bold}#splits .row{just
 </style>
 <main>
 <header><div><h1>CrazyRun · Four-flight replay</h1><p>Same hover start · Nominal physics · 100 Hz motor commands · 1 kHz RK4</p></div>
-<label>First flight <select id="expert"><option value="6">RPM imitation</option><option value="5">TVLQR expert</option><option value="0">Frozen imitation</option></select></label>
-<label>Second flight <select id="second"><option value="1">Frozen performance PPO</option><option selected value="5">TVLQR expert</option></select></label>
-<label>Robustness PPO <select id="checkpoint"></select></label></header>
+<label>Reference <select id="expert"><option value="0">TVLQR</option><option value="4">Optimal control</option></select></label></header>
 <div class="grid"><section class="panel">
 <div class="row"><button id="overlay">Overlay</button><button id="tiles" class="active">Side by side</button>
 <button id="top">Top view</button><button id="reset">Reset camera</button><label><input id="paths" type="checkbox" checked> Full paths</label></div>
@@ -45,7 +43,7 @@ td.winner{color:#63ecd1;font-weight:700}tfoot{font-weight:bold}#splits .row{just
 <section class="panel" style="overflow:auto;margin-top:12px"><h2>Launch and peak values through G7</h2><table id="peaks"></table></section>
 <section class="panel" id="splits"><div class="row"><h2>Gate timing · seconds</h2><select id="mode"><option>Time per leg</option><option>Elapsed time</option></select></div><table id="table"></table></section>
 <p>Drag the course to rotate. Scroll to zoom. Select a leg to pause at the fastest crossing. The colored bars show gates passed. Drone icons are enlarged. Lap times stop at G7 and playback continues until each drone clears the frame.</p>
-<p>One fixed-start simulation per flight. The networks use their mean actions. Optimal control replays four precomputed thrust commands at each step. All commands were checked in the same simulator. Clearance is the minimum distance beyond the inflated vehicle boundary.</p>
+<p>Nominal hover start with no delay, disturbance or extra thrust reserve. The networks use their mean actions. Select Optimal control to replay four precomputed thrust commands at each step. All commands were checked in the same simulator. Clearance is the minimum distance beyond the inflated vehicle boundary.</p>
 </main>
 <script>
 const data=/*DATA*/null, $=id=>document.getElementById(id);
@@ -53,18 +51,14 @@ if(!data){
  document.querySelector('main').innerHTML='<a href="../artifacts/four.html" style="color:#88d8ff">Open the recorded four-flight replay</a>';
  location.replace('../artifacts/four.html');
 }else{
-const names=['Imitation learning','Performance PPO','Robustness PPO','Optimal control'];
+const names=['TVLQR','RPM imitation','Recovery IL','Recovery PPO'];
 const colors=['#ffaf62','#6ac3ff','#ce9bff','#50e7c2'], canvas=$('scene'),ctx=canvas.getContext('2d');
 let flights, time=0, playing=true, tiles=true, yaw=.17, pitch=.89, zoom=1, last=0, duration;
 const visible=[true,true,true,true];
-for(const k of [2,4])$('checkpoint').add(new Option((k===2?'Best validated':'Last saved')+' · '+data.flights[k].update,k));
-function setup(e){
- if($('expert').value==='5' && $('second').value==='5'){
-   if(e?.target===$('expert'))$('second').value='1';else $('expert').value='6';
- }
- flights=data.flights.slice(0,4); flights[2]=data.flights[+$('checkpoint').value];
- flights[0]=data.flights[+$('expert').value];names[0]=flights[0].rpm?'RPM imitation':flights[0].expert?'TVLQR expert':'Frozen imitation';
- flights[1]=data.flights[+$('second').value];names[1]=flights[1].expert?'TVLQR expert':'Frozen performance PPO';
+function setup(){
+ flights=data.flights.slice(0,4);
+ flights[0]=data.flights[+$('expert').value];
+ names[0]=flights[0].expert?'TVLQR':'Optimal control';
  duration=Math.max(...flights.map(f=>f.ticks*data.dt));$('seek').max=duration;
  $('cards').innerHTML=flights.map((f,i)=>'<article style="--c:'+colors[i]+'"><div class="title"><label><input type="checkbox" id="visible'+i+'" '+(visible[i]?'checked':'')+'>'+names[i]+'</label><strong>'+f.gate_s[6].toFixed(3)+' s</strong></div><small>'+(f.expert?'State feedback':f.update?'Update '+f.update:'Fixed commands')+' · '+(1000*f.clearance_m).toFixed(2)+' mm clearance</small><div class="bars">'+('<i></i>'.repeat(7))+'</div><div class="title" id="live'+i+'"></div></article>').join('');
  flights.forEach((f,i)=>$('visible'+i).onchange=e=>visible[i]=e.target.checked);
@@ -185,7 +179,7 @@ function paint(now){
 function pause(value){playing=!value;$('play').textContent=playing?'Pause':'Play'}
 $('play').onclick=()=>pause(playing);$('restart').onclick=()=>{time=0;pause(false)};
 $('seek').oninput=e=>{time=+e.target.value;pause(true)};
-$('expert').onchange=setup;$('second').onchange=setup;$('checkpoint').onchange=setup;$('mode').onchange=table;
+$('expert').onchange=setup;$('mode').onchange=table;
 $('top').onclick=()=>{pitch=Math.PI/2;yaw=0;zoom=1};
 $('reset').onclick=()=>{pitch=.89;yaw=.17;zoom=1};
 for(const id of ['tiles','overlay'])$(id).onclick=()=>{tiles=id==='tiles';$('tiles').classList.toggle('active',tiles);$('overlay').classList.toggle('active',!tiles)};

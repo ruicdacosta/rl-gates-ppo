@@ -25,7 +25,7 @@ def atomic_bytes(path, contents):
     path = Path(path)
     temporary = path.with_suffix(path.suffix+".tmp")
     temporary.write_bytes(contents)
-    # Windows readers can hold the dashboard metrics file across a refresh.
+    # Windows readers can hold the training metrics file across a refresh.
     deadline = time.monotonic() + 30
     delay = .025
     while True:
@@ -53,7 +53,7 @@ def main(argv=None):
     parser.add_argument("--warm-start", type=Path, help="Initialize network weights only; starts a new task/run")
     parser.add_argument("--no-animation", action="store_true")
     args = parser.parse_args(argv)
-    settings, config = load_settings(args.config or Path(__file__).resolve().parents[1]/"config/ppo_race.yaml")
+    settings, config = load_settings(args.config or Path(__file__).resolve().parents[1]/"config/ppo_after_imitation.yaml")
     if args.resume:
         if args.task or args.num_envs or args.output or args.warm_start or args.config:
             parser.error("--resume loads the saved configuration; only --updates and --no-animation may override")
@@ -65,6 +65,7 @@ def main(argv=None):
     speed=settings.get('phase')=='speed'
     reference_path=None
     if speed:
+        settings.setdefault("protect_motor_transient", True)
         reference_path=Path(config['project_root'])/settings['reference_checkpoint']
         reference_config=yaml.safe_load((reference_path.parent/'configuration.yaml').read_text())
         assert_reference_compatibility(settings,config,reference_config)

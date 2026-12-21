@@ -17,16 +17,14 @@ LEVELS = dict(small=(.01, .05, 1., .10, .01), medium=(.03, .15, 3., .30, .03),
 TARGETS = dict(small=300000, medium=300000, large=100000)
 
 
-def setup(smooth=False, protect=False):
+def setup(protect=False):
     settings, config = load_settings("config/ppo_after_imitation.yaml")
     settings.update(observe_rpm=True, actor_width=128, race_random_start_probability=0.,
                     terminate_on_missed_gate=False, seed=9101, initial_log_std=-3.)
-    with np.load("outputs/tvlqr/smooth.npz" if smooth else "artifacts/tvlqr.npz") as data:
+    with np.load("artifacts/tvlqr.npz") as data:
         ref, demand, gains = [jnp.asarray(data[k], jnp.float32) for k in ("reference", "demand", "gains")]
     report = json.loads(Path("artifacts/tvlqr.json").read_text())
     times = report["validation"][report["selected"]][report["gains"]]["nominal_gate_s"]
-    if smooth:
-        times = json.loads(Path("outputs/tvlqr/smooth.json").read_text())["gate_s"]
     gate = jnp.asarray(np.searchsorted(times, np.arange(len(ref))*settings["policy_dt"]), jnp.int32)
     return MotorEnvironment(dict(settings,protect_motor_transient=protect), config), PhysicalReplay(settings, config), (ref, demand, gains, gate)
 
@@ -93,12 +91,9 @@ def main():
     import argparse
     global ROOT
     parser = argparse.ArgumentParser()
-    parser.add_argument("--smooth", action="store_true")
-    args = parser.parse_args()
-    if args.smooth:
-        ROOT = Path("outputs/rpm_smooth")
+    parser.parse_args()
     ROOT.mkdir(exist_ok=True, parents=True)
-    _, env, expert = setup(args.smooth)
+    _, env, expert = setup()
     report = {}
     nominal = tvlqr.collect(tvlqr.evaluator(env), *expert[:3], ROOT)
     print("Nominal", nominal, flush=True)
